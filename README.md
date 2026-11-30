@@ -133,3 +133,11 @@ Records in configurable chunks (3–30 seconds) and sends to Groq's ultra-fast W
 ## License
 
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — free to use and modify for personal/non-commercial purposes. Commercial use not permitted. Credit to Sparks72 required.
+
+---
+
+## ☕ Support
+
+If this tool has been useful to you, you're welcome to buy me a coffee: **[paypal.me/PaulHarrison810](https://paypal.me/PaulHarrison810)**
+
+More of my free browser tools: **[sparks72.github.io](https://sparks72.github.io/)**
