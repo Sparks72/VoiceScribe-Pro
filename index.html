@@ -1,0 +1,3019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceScribe Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1116;--bg2:#151a21;--bg3:#1c222b;--bg4:#232a35;
+  --bdr:#262e3a;--bdr2:#334051;
+  --blue:#5aa7ff;--blue2:#2f6fe4;
+  --green:#2fd3a2;--amber:#f5a524;--red:#f25467;--violet:#a78bfa;--sky:#63b3ed;
+  --txt:#c9d2dd;--txt2:#7d8a9c;--bright:#eef2f7;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--txt);min-height:100vh;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--bdr2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg3);color:var(--txt)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 22px 48px}
+
+/* header */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,var(--blue2),#7c5cf2);box-shadow:0 4px 16px rgba(47,111,228,.35);flex:none}
+.brand-h{font-size:22px;font-weight:700;color:var(--bright);line-height:1.15}
+.brand-h em{color:var(--blue);font-style:normal}
+.ver{font:500 11px var(--mono);color:var(--txt2);vertical-align:middle;margin-left:4px}
+.brand-sub{font-size:13px;color:var(--txt2)}
+.hdr-actions{display:flex;gap:8px;flex:none}
+.hbtn{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--bdr);color:var(--txt);border-radius:9px;padding:8px 13px;cursor:pointer;font-weight:500;transition:all .15s}
+.hbtn:hover{border-color:var(--bdr2);color:var(--bright);background:var(--bg3)}
+.icon-btn{background:none;border:1px solid var(--bdr);color:var(--txt2);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;transition:all .2s}
+.icon-btn:hover{border-color:var(--bdr2);color:var(--txt)}
+
+/* welcome */
+.welcome{position:relative;background:linear-gradient(135deg,rgba(47,111,228,.16),rgba(124,92,242,.10));border:1px solid rgba(90,167,255,.3);border-radius:var(--r);padding:18px 22px;margin-bottom:18px}
+.welcome[hidden]{display:none}
+.welcome h2{font-size:17px;color:var(--bright);margin-bottom:10px}
+.welcome-x{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--txt2);font-size:15px;cursor:pointer}
+.welcome-x:hover{color:var(--bright)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.steps b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue2);color:#fff;display:grid;place-items:center;font-size:13px}
+.steps strong{color:var(--bright)}
+.steps em{color:var(--blue);font-style:normal}
+.welcome-foot{margin-top:12px;font-size:12.5px;color:var(--txt2)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.main-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px}
+.card.sticky{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h h2{font-size:16px;font-weight:600;color:var(--bright);margin-right:auto}
+.num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg4);color:var(--blue);font:600 12px var(--mono);flex:none}
+
+/* segmented: dictate / import */
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:3px;gap:3px}
+.seg-b{background:none;border:none;border-radius:7px;padding:6px 12px;cursor:pointer;color:var(--txt2);font-weight:500;font-size:13px;white-space:nowrap}
+.seg-b:hover{color:var(--bright)}
+.seg-b.on{background:var(--bg4);color:var(--bright);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.src-pane{display:none}.src-pane.on{display:block}
+
+/* record row */
+.rec-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.main-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:600;transition:all .2s;border:1px solid transparent;min-width:210px;justify-content:center}
+.main-btn.idle{background:var(--blue2);color:#fff;border-color:var(--blue2);box-shadow:0 4px 18px rgba(47,111,228,.35)}
+.main-btn.idle:hover{background:#3d7cf0}
+.main-btn.rec{background:rgba(242,84,103,.14);color:var(--red);border-color:rgba(242,84,103,.5);animation:rg 1.5s ease-in-out infinite}
+.main-btn.proc{background:rgba(245,165,36,.1);color:var(--amber);border-color:rgba(245,165,36,.35);cursor:not-allowed}
+.ric{width:12px;height:12px;border-radius:50%;background:currentColor;flex-shrink:0}
+.main-btn.rec .ric{animation:bl .8s step-end infinite}
+.viz{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:6px 12px 6px}
+.viz-top{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--txt2);letter-spacing:2px;text-transform:uppercase}
+.vdot{width:8px;height:8px;border-radius:50%;background:var(--bdr2);transition:background .3s}
+.vdot.rec{background:var(--red);box-shadow:0 0 8px var(--red);animation:bl .8s step-end infinite}
+.vdot.proc{background:var(--amber);box-shadow:0 0 8px var(--amber);animation:bl 1s ease-in-out infinite}
+.vdot.done{background:var(--green);box-shadow:0 0 8px var(--green)}
+.vlbl{font-size:10px;letter-spacing:2px;color:var(--txt2)}
+.vtmr{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:1px;display:none;margin-left:auto}
+canvas{width:100%;height:40px;display:block}
+
+/* engine (collapsible) */
+.engine{margin-top:14px;border:1px solid var(--bdr);border-radius:10px;background:var(--bg)}
+.engine summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:500;color:var(--txt)}
+.engine summary::-webkit-details-marker{display:none}
+.engine summary::before{content:'▸';color:var(--txt2);transition:transform .15s}
+.engine[open] summary::before{transform:rotate(90deg)}
+.engine-now{margin-left:auto;font:12px var(--mono);color:var(--blue)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px 12px}
+.tab{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;padding:9px 11px;background:var(--bg2);border:1px solid var(--bdr);border-radius:9px;cursor:pointer;color:var(--txt2);transition:all .15s}
+.tab .t-name{font-weight:600;font-size:13px;color:var(--txt)}
+.tab .t-desc{grid-column:1/-1;font-size:11.5px;line-height:1.35;margin-top:2px}
+.tab:hover{border-color:var(--bdr2)}
+.tab.on{border-color:var(--blue2);background:rgba(47,111,228,.12)}
+.tab.on .t-name{color:var(--bright)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bdr2);flex-shrink:0}
+.tab[data-e=webspeech].on .dot{background:var(--blue);box-shadow:0 0 6px var(--blue)}
+.tab[data-e=openai].on .dot{background:var(--green);box-shadow:0 0 6px var(--green)}
+.tab[data-e=groq].on .dot{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.tab[data-e=gemini].on .dot{background:#34a853;box-shadow:0 0 6px #34a853}
+.cfg-box{border-top:1px solid var(--bdr)}
+.cfg{display:none;padding:12px 14px 14px;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.cfg.on{display:flex}
+.fld{display:flex;flex-direction:column;gap:5px}
+.grow{flex:1;min-width:180px}
+.sm{flex:0 0 auto;min-width:150px}
+.lbl{font-size:12px;font-weight:500;color:var(--txt2)}
+.cfg-note{font-size:12px;color:var(--txt2);line-height:1.5;align-self:flex-end;padding-bottom:4px}
+
+/* inputs */
+input[type=password],input[type=text],select{background:var(--bg3);border:1px solid var(--bdr);color:var(--bright);font-size:13px;padding:8px 12px;border-radius:8px;outline:none;transition:border-color .2s;width:100%}
+input:focus,select:focus{border-color:var(--blue2)}
+select{appearance:none;cursor:pointer;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237d8a9c'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.kw{position:relative;display:flex;align-items:center}.kw input{padding-right:34px}
+.eye{position:absolute;right:8px;background:none;border:none;cursor:pointer;color:var(--txt2);font-size:13px;line-height:1;padding:0}
+
+/* import */
+.dropzone{border:2px dashed var(--bdr2);border-radius:12px;padding:26px 18px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+.dropzone:hover{border-color:var(--amber);background:rgba(245,165,36,.04)}
+.dz-icon{font-size:30px}
+.dz-text{color:var(--txt);margin:4px 0 10px}
+.dz-hint{font-size:12px;color:var(--txt2);margin-top:10px}
+
+/* buttons */
+.sec-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:9px;background:var(--bg3);border:1px solid var(--bdr);color:var(--txt);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.sec-btn:hover{border-color:var(--bdr2);color:var(--bright)}
+.sec-btn:disabled{opacity:.35;cursor:not-allowed}
+.tbtn{padding:6px 11px;border-radius:8px;background:var(--bg3);border:1px solid var(--bdr);color:var(--txt);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tbtn:hover{border-color:var(--bdr2);color:var(--bright)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.toggle.on{border-color:rgba(47,211,162,.45);color:var(--green)}
+.toggle.off{border-color:rgba(242,84,103,.45);color:var(--red)}
+.edit-btn{border-color:rgba(245,165,36,.4);color:var(--amber)}
+.edit-btn.editing{border-color:rgba(245,165,36,.85);color:#fcd34d;background:rgba(245,165,36,.15);animation:rg-amber 1.5s ease-in-out infinite}
+.imp-btn{border-color:rgba(245,165,36,.5);color:var(--amber);background:rgba(245,165,36,.08)}
+.imp-btn:hover{border-color:var(--amber);color:#fcd34d}
+.imp-btn.working,.act.working,.sec-btn.working{opacity:.6;cursor:progress}
+
+/* text card */
+.docbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;background:var(--bg);border:1px solid rgba(245,165,36,.35);border-radius:9px;font-size:12.5px;color:var(--txt2)}
+.docbar .dname{color:var(--bright);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+.docbar .dmeta{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docbar button{background:none;border:none;color:var(--txt2);cursor:pointer;font-size:13px;padding:0 4px}
+.docbar button:hover{color:var(--txt)}
+.ci{font-family:var(--mono);font-size:11px;color:var(--txt2);min-height:0;padding:0 2px 6px}
+.ci:empty{display:none}
+.interim{position:relative;min-height:36px;padding:10px 14px;background:rgba(90,167,255,.05);border:1px dashed rgba(90,167,255,.25);border-radius:9px;margin-bottom:8px;font-size:13px;color:rgba(90,167,255,.7);line-height:1.6}
+.interim::before{content:'LIVE';position:absolute;top:-8px;left:10px;background:var(--bg2);padding:0 5px;font:600 9px var(--mono);color:var(--txt2);letter-spacing:2px}
+.interim.has{border-color:rgba(90,167,255,.45);color:rgba(90,167,255,.95)}
+.cbar{height:3px;background:var(--bdr);border-radius:2px;margin-bottom:10px}
+.cfill{height:100%;border-radius:2px;width:0%;transition:width .6s;background:linear-gradient(90deg,var(--blue2),var(--green))}
+.txw{position:relative}
+.txw.drop::after{content:'Drop the DOCX, PDF or TXT file to import it';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(14,17,22,.88);border:2px dashed var(--amber);border-radius:10px;color:var(--amber);font-weight:600;z-index:5;pointer-events:none}
+textarea{width:100%;min-height:360px;background:var(--bg);border:1px solid var(--bdr);border-radius:10px;color:var(--bright);font-family:var(--sans);font-size:16px;line-height:1.75;padding:18px;resize:vertical;outline:none;transition:border-color .2s}
+textarea:focus{border-color:var(--bdr2)}
+textarea.rec{border-color:rgba(242,84,103,.45)}
+textarea::placeholder{color:#5b6779}
+.text-foot{display:flex;align-items:center;gap:16px;margin-top:10px;flex-wrap:wrap}
+.size{display:inline-flex;align-items:center;gap:8px;color:var(--txt2);font-size:12px;cursor:pointer}
+.size input{width:120px;accent-color:var(--blue)}
+#font-lbl{font-family:var(--mono);min-width:34px}
+.stats{margin-left:auto;font-size:12px;color:var(--txt2)}
+.stats span{color:var(--blue);font-family:var(--mono)}
+
+/* side panel */
+.grp{padding:12px 0;border-top:1px solid var(--bdr)}
+.grp:first-of-type{border-top:0;padding-top:0}
+.grp-h{font-weight:600;color:var(--bright);font-size:13.5px;margin-bottom:6px}
+.hint{font-size:12px;color:var(--txt2);margin:4px 0 8px;line-height:1.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;align-items:center}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.act{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 8px;border-radius:9px;background:var(--bg3);border:1px solid var(--bdr);color:var(--txt);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
+.act:hover{border-color:var(--bdr2);color:var(--bright);background:var(--bg4)}
+.act.wide{width:100%}
+.polish-btn{border-color:rgba(167,139,250,.45);color:#c4b5fd}
+.polish-btn:hover{border-color:var(--violet);background:rgba(167,139,250,.1)}
+.emoji-btn{border-color:rgba(251,191,36,.45);color:#fcd34d}
+.emoji-btn:hover{border-color:#fbbf24;background:rgba(251,191,36,.08)}
+.summ-btn{border-color:rgba(99,179,237,.5);color:#90cdf4;background:rgba(99,179,237,.08)}
+.summ-btn:hover{border-color:var(--sky);background:rgba(99,179,237,.14)}
+.xlate-btn{border-color:rgba(47,211,162,.5);color:#6ee7b7;background:rgba(47,211,162,.07)}
+.xlate-btn:hover{border-color:var(--green);background:rgba(47,211,162,.13)}
+.docx-btn{border-color:rgba(47,111,228,.5);color:#93c5fd}
+.hist-btn{color:var(--txt)}
+.polish-model{border-color:rgba(167,139,250,.45)}
+.summ-opt{background-color:var(--bg3);border:1px solid var(--bdr);color:var(--bright);font-size:13px;padding:8px 30px 8px 12px;border-radius:8px;cursor:pointer;outline:none;width:100%}
+.summ-chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2);cursor:pointer;user-select:none;line-height:1.25}
+.summ-chk input{accent-color:var(--blue);flex:none}
+
+/* modals */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--bdr2);border-radius:14px;width:100%;max-width:500px;margin:20px;overflow:hidden;animation:su .25s cubic-bezier(.34,1.56,.64,1);max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+.mhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bdr)}
+.mtitle{font-size:15px;font-weight:600;color:var(--bright)}
+.mbody{padding:18px 20px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.mfoot{padding:12px 20px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.mfoot.wrap{flex-wrap:wrap}
+.mfoot .sec-btn{padding:7px 12px;font-size:12.5px}
+.save-btn{padding:9px 20px;background:var(--blue2);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s}
+.save-btn:hover{background:#3d7cf0}
+.mnote{font-size:12.5px;color:var(--txt2);line-height:1.6}
+.mnote strong{color:var(--txt)}
+.prow{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px}
+.keystat{font-family:var(--mono);font-size:12px;color:var(--txt2);padding:8px 10px;border:1px solid var(--bdr);border-radius:8px;background:var(--bg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keystat.ok{color:var(--green);border-color:rgba(47,211,162,.35)}
+.keystat.no{color:var(--red);border-color:rgba(242,84,103,.4)}
+.krow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:9px 12px;font-family:var(--mono);font-size:12px;margin-bottom:6px}
+.krow .kname{color:var(--txt);min-width:84px}
+.krow .kval{color:var(--txt2);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.krow.ok .kval{color:var(--green)}.krow.no .kval{color:var(--red)}
+.help h4{color:var(--bright);font-size:14px;margin-top:4px}
+.help p,.help li{font-size:13px;color:var(--txt);line-height:1.55}
+.help ul{margin-left:18px;display:grid;gap:4px}
+.help em{color:var(--blue);font-style:normal}
+.vcmd{display:flex;flex-wrap:wrap;gap:6px}
+.hist-item{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;display:flex;align-items:flex-start;gap:12px}
+.hist-item:hover{border-color:var(--bdr2)}
+.hist-meta{font-family:var(--mono);font-size:10px;color:var(--txt2);white-space:nowrap;flex-shrink:0;line-height:1.8}
+.hist-preview{font-size:13px;color:var(--txt);line-height:1.5;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hist-actions{display:flex;gap:6px;flex-shrink:0}
+.hist-del{background:none;border:none;color:var(--txt2);cursor:pointer;font-size:14px;padding:2px 4px;line-height:1}
+.hist-del:hover{color:var(--red)}
+.hist-empty{font-size:13px;color:var(--txt2);text-align:center;padding:32px 0}
+.summ-body{padding:18px 20px;overflow-y:auto;font-size:15px;line-height:1.75;color:var(--bright)}
+.summ-body p{margin-bottom:.9em}.summ-body p:last-child{margin-bottom:0}
+.summ-body h4{font-size:15px;color:var(--bright);margin:1em 0 .4em}.summ-body h4:first-child{margin-top:0}
+.summ-body ul{margin:0 0 .9em 1.2em}.summ-body li{margin-bottom:.35em}
+.summ-meta{font-family:var(--mono);font-size:11px;color:var(--txt2);padding:10px 20px 0}
+.mfoot .summ-opt{width:auto;padding:6px 28px 6px 10px;font-size:12px}
+
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--bdr2);color:var(--txt);font-size:13px;padding:11px 18px;border-radius:9px;transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);z-index:999;max-width:420px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.on{transform:translateY(0);opacity:1}
+.toast.err{border-color:rgba(242,84,103,.55);color:#ff8b98}
+.toast.ok{border-color:rgba(47,211,162,.45);color:var(--green)}
+
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes rg{0%,100%{box-shadow:0 0 10px rgba(242,84,103,.2)}50%{box-shadow:0 0 24px rgba(242,84,103,.5)}}
+@keyframes rg-amber{0%,100%{box-shadow:0 0 6px rgba(245,165,36,.2)}50%{box-shadow:0 0 18px rgba(245,165,36,.5)}}
+@keyframes su{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+
+/* narrower screens */
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .card.sticky{position:static}
+  .side-col .card{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .side-col .card-h{grid-column:1/-1}
+  .side-col .grp:nth-of-type(2){border-top:0;padding-top:0}
+}
+@media (max-width:720px){
+  .wrap{padding:14px 12px 60px}
+  .hbtn span{display:none}
+  .brand-sub{display:none}
+  .steps{grid-template-columns:1fr}
+  .tabs{grid-template-columns:1fr 1fr}
+  .side-col .card{display:block}
+  .side-col .grp:nth-of-type(2){border-top:1px solid var(--bdr);padding-top:12px}
+  .main-btn{width:100%}
+  .viz{min-width:100%}
+  textarea{min-height:240px;font-size:15px}
+  .stats{margin-left:0}
+  .toast{left:12px;right:12px;bottom:14px;max-width:none;text-align:center}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ═════════════ Header ═════════════ -->
+  <header class="hdr">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🎙</div>
+      <div>
+        <div class="brand-h">Voice<em>Scribe</em> <span class="ver">v22</span></div>
+        <div class="brand-sub">Dictate or import a document — then polish, summarize, simplify or translate it</div>
+      </div>
+    </div>
+    <nav class="hdr-actions">
+      <button class="hbtn" onclick="openHelp()" title="How VoiceScribe works, keyboard shortcuts and voice commands">❔ <span>Help</span></button>
+      <button class="hbtn" onclick="openHistory()" title="Your earlier texts (saved automatically)">🕐 <span>History</span></button>
+      <button class="hbtn" onclick="openModal()" title="Settings · API keys (.env)  —  CTRL+,">⚙ <span>Settings</span></button>
+    </nav>
+  </header>
+
+  <!-- ═════════════ Welcome (first visit) ═════════════ -->
+  <section class="welcome" id="welcome" hidden>
+    <button class="welcome-x" onclick="closeWelcome()" title="Hide this guide">✕</button>
+    <h2>Welcome to VoiceScribe 👋</h2>
+    <ol class="steps">
+      <li><b>1</b><span><strong>Get your text</strong> — press <em>Start dictating</em> and speak, or <em>import</em> a Word, PDF or text file.</span></li>
+      <li><b>2</b><span><strong>Check it</strong> — the text appears in the editor. You can type in it at any time.</span></li>
+      <li><b>3</b><span><strong>Work with it</strong> — in box 3: make it tidy (<em>Polish</em>), shorter (<em>Summarize</em>), easier (<em>Simplify</em>, in the summary) or in another language (<em>Translate</em>). Then copy or save it.</span></li>
+    </ol>
+    <div class="welcome-foot">The AI buttons use the keys in your <b>.env</b> file — <a href="#" onclick="closeWelcome();openModal();return false">check them in Settings</a>. <a href="#" onclick="openHelp();return false">More help</a> · <a href="#" onclick="closeWelcome();return false">Got it</a></div>
+  </section>
+
+  <div class="layout">
+    <main class="main-col">
+
+      <!-- ═════════════ 1 · Get your text ═════════════ -->
+      <section class="card">
+        <div class="card-h">
+          <span class="num">1</span><h2>Get your text</h2>
+          <div class="seg" role="tablist" aria-label="How do you want to get your text?">
+            <button class="seg-b on" id="src-dictate" onclick="setSource('dictate')">🎙 Dictate</button>
+            <button class="seg-b" id="src-import" onclick="setSource('import')">📄 Import a document</button>
+          </div>
+        </div>
+
+        <!-- Dictate -->
+        <div class="src-pane on" id="pane-dictate">
+          <div class="rec-row">
+            <button class="main-btn idle" id="mainBtn" onclick="handleMain()" title="Start or stop dictation  —  SPACE">
+              <span class="ric"></span><span id="mainLbl">Start dictating</span>
+            </button>
+            <button class="sec-btn" id="stopBtn" onclick="stopAll()" disabled title="Stop  —  ESC">■ Stop</button>
+            <div class="viz">
+              <div class="viz-top">
+                <span class="vdot" id="vdot"></span>
+                <span class="vlbl" id="vlbl">STANDBY</span>
+                <span class="vtmr" id="vtmr"></span>
+              </div>
+              <canvas id="cv"></canvas>
+            </div>
+          </div>
+
+          <details class="engine" id="engineBox">
+            <summary><span>Speech engine &amp; language</span><span class="engine-now" id="engineNow">Web Speech · free</span></summary>
+            <div class="tabs">
+              <button class="tab on" data-e="webspeech" onclick="switchEngine('webspeech')"><span class="dot"></span><span class="t-name">Web Speech</span><span class="t-desc">Free, built into the browser. Best in Edge.</span></button>
+              <button class="tab" data-e="openai" onclick="switchEngine('openai')"><span class="dot"></span><span class="t-name">OpenAI Realtime</span><span class="t-desc">Most accurate, words appear live.</span></button>
+              <button class="tab" data-e="groq" onclick="switchEngine('groq')"><span class="dot"></span><span class="t-name">Groq Whisper</span><span class="t-desc">Fast and cheap, text comes in chunks.</span></button>
+              <button class="tab" data-e="gemini" onclick="switchEngine('gemini')"><span class="dot"></span><span class="t-name">Gemini</span><span class="t-desc">Google, text comes in chunks.</span></button>
+            </div>
+
+            <div class="cfg-box">
+              <div class="cfg on" id="cfg-webspeech">
+                <div class="fld sm">
+                  <div class="lbl">Language you speak</div>
+                  <select id="ws-lang">
+                    <option value="en-US">English (US)</option>
+                    <option value="en-GB" selected>English (UK)</option>
+                    <option value="de-DE">Deutsch (DE)</option>
+                    <option value="de-AT">Deutsch (AT)</option>
+                    <option value="de-CH">Deutsch (CH)</option>
+                    <option value="fr-FR">Français</option>
+                    <option value="es-ES">Español</option>
+                    <option value="it-IT">Italiano</option>
+                    <option value="pt-BR">Português</option>
+                    <option value="nl-NL">Nederlands</option>
+                    <option value="pl-PL">Polski</option>
+                    <option value="ru-RU">Русский</option>
+                    <option value="ja-JP">日本語</option>
+                    <option value="zh-CN">中文</option>
+                    <option value="ar-SA">العربية</option>
+                  </select>
+                </div>
+                <div class="cfg-note">The browser's own speech engine — no API key needed.<br>Edge works great for German ✓</div>
+              </div>
+
+              <div class="cfg" id="cfg-openai">
+                <div class="fld grow">
+                  <div class="lbl">API key (from .env)</div>
+                  <div class="keystat" id="ks-openai">checking…</div>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Model</div>
+                  <select id="oa-model">
+                    <option value="gpt-4o-transcribe" selected>gpt-4o-transcribe</option>
+                    <option value="gpt-4o-mini-transcribe">gpt-4o-mini-transcribe</option>
+                    <option value="whisper-1">whisper-1</option>
+                  </select>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Language you speak</div>
+                  <select id="oa-lang">
+                    <option value="">Auto</option><option value="en" selected>English</option>
+                    <option value="de">Deutsch</option><option value="fr">Français</option>
+                    <option value="es">Español</option><option value="it">Italiano</option>
+                    <option value="nl">Nederlands</option><option value="pt">Português</option>
+                    <option value="pl">Polski</option><option value="ru">Русский</option>
+                    <option value="ja">日本語</option><option value="zh">中文</option>
+                  </select>
+                </div>
+                <div class="cfg-note">True streaming: words appear as you speak (~150 ms).</div>
+              </div>
+
+              <div class="cfg" id="cfg-groq">
+                <div class="fld grow">
+                  <div class="lbl">API key (from .env)</div>
+                  <div class="keystat" id="ks-groq">checking…</div>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Model</div>
+                  <select id="gr-model">
+                    <option value="whisper-large-v3">large-v3</option>
+                    <option value="whisper-large-v3-turbo" selected>large-v3-turbo</option>
+                  </select>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Language you speak</div>
+                  <select id="gr-lang">
+                    <option value="">Auto</option><option value="en" selected>English</option>
+                    <option value="de">Deutsch</option><option value="fr">Français</option>
+                    <option value="es">Español</option><option value="it">Italiano</option>
+                    <option value="nl">Nederlands</option><option value="pt">Português</option>
+                    <option value="ru">Русский</option><option value="ja">日本語</option>
+                    <option value="zh">中文</option>
+                  </select>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Chunk length</div>
+                  <select id="gr-chunk">
+                    <option value="3">3 s</option><option value="5" selected>5 s</option>
+                    <option value="10">10 s</option><option value="20">20 s</option>
+                    <option value="30">30 s</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="cfg" id="cfg-gemini">
+                <div class="fld grow">
+                  <div class="lbl">API key (from .env)</div>
+                  <div class="keystat" id="ks-gemini">checking…</div>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Model</div>
+                  <select id="gm-model">
+                    <option value="gemini-3-flash-preview" selected>3 Flash Preview</option>
+                    <option value="gemini-3.1-flash-lite">3.1 Flash-Lite</option>
+                  </select>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Language you speak</div>
+                  <select id="gm-lang">
+                    <option value="">Auto</option><option value="en" selected>English</option>
+                    <option value="de">Deutsch</option><option value="fr">Français</option>
+                    <option value="es">Español</option><option value="it">Italiano</option>
+                    <option value="nl">Nederlands</option><option value="pt">Português</option>
+                    <option value="ru">Русский</option><option value="ja">日本語</option>
+                    <option value="zh">中文</option>
+                  </select>
+                </div>
+                <div class="fld sm">
+                  <div class="lbl">Chunk length</div>
+                  <select id="gm-chunk">
+                    <option value="3">3 s</option><option value="5" selected>5 s</option>
+                    <option value="10">10 s</option><option value="20">20 s</option>
+                  </select>
+                </div>
+                <div class="cfg-note">Gemini multimodal transcription (through the proxy).</div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Import -->
+        <div class="src-pane" id="pane-import">
+          <div class="dropzone" onclick="pickDocument()">
+            <div class="dz-icon">📄</div>
+            <div class="dz-text"><b>Drop a file here</b> or</div>
+            <button class="sec-btn imp-btn" id="importBtn" onclick="event.stopPropagation();pickDocument()" title="Import a Word (DOCX), PDF or text file  —  CTRL+O">📄 Choose a file…</button>
+            <div class="dz-hint">Word (.docx), PDF or text (.txt, .md) · up to 60 MB · scanned PDFs need OCR first</div>
+          </div>
+          <input type="file" id="doc-file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style="display:none">
+        </div>
+      </section>
+
+      <!-- ═════════════ 2 · Your text ═════════════ -->
+      <section class="card">
+        <div class="card-h">
+          <span class="num">2</span><h2>Your text</h2>
+          <div class="tools">
+            <button class="tbtn edit-btn" id="editBtn" onclick="toggleEdit()" title="Pause the dictation to correct the text — click again to carry on">✎ Edit</button>
+            <button class="tbtn toggle on" id="autopunctBtn" onclick="toggleAutoPunct()" title="Keep the punctuation the speech engine adds (switch off if you say “comma”, “full stop”… yourself)">Auto punctuation: on</button>
+            <button class="tbtn" onclick="clearAll()" title="Empty the editor  —  CTRL+K">🗑 Clear</button>
+          </div>
+        </div>
+
+        <div class="docbar" id="docbar" style="display:none">
+          <span>📄</span><span class="dname" id="docbar-name"></span><span class="dmeta" id="docbar-meta"></span>
+          <button onclick="closeDoc()" title="Treat the text as a normal transcript again">✕</button>
+        </div>
+
+        <div class="ci" id="ci"></div>
+        <div class="interim" id="ibox" style="display:none"></div>
+        <div class="cbar" id="cbar" style="display:none"><div class="cfill" id="cfill"></div></div>
+
+        <div class="txw">
+          <textarea id="out" placeholder="Your text appears here.&#10;&#10;• Press “Start dictating” (or the SPACE bar) and speak, or&#10;• import a Word, PDF or text file — you can also drop it right here.&#10;&#10;You can type and correct in this box at any time."></textarea>
+        </div>
+
+        <div class="text-foot">
+          <label class="size" title="Text size (also makes the whole page larger or smaller)">
+            <span>Aa</span>
+            <input type="range" id="font-slider" min="12" max="22" value="16" step="1" oninput="setFontSize(this.value)">
+            <span id="font-lbl">16px</span>
+          </label>
+          <div class="stats">Words <span id="sw">0</span> · Characters <span id="sc">0</span> · Segments <span id="ss">0</span> · Cost <span id="scost" title="Estimated API cost this session">$0.0000</span></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═════════════ 3 · Work with your text ═════════════ -->
+    <aside class="side-col">
+      <section class="card sticky">
+        <div class="card-h"><span class="num">3</span><h2>Work with your text</h2></div>
+
+        <div class="grp">
+          <div class="grp-h">🤖 AI model</div>
+          <select id="polish-model" class="polish-model" title="The AI model used for Polish, Summarize and Simplify"></select>
+          <div class="hint">Used for Polish, Summarize and Simplify.</div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-h">✦ Improve</div>
+          <div class="hint">Fixes punctuation, grammar and paragraphs — keeps your language. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</div>
+          <div class="row2">
+            <button class="act polish-btn" id="polishBtn" onclick="doPolish(false)" title="Fix punctuation &amp; grammar with AI">✦ Polish</button>
+            <button class="act emoji-btn" id="emojiBtn" onclick="doPolish(true)" title="Polish and add fitting emojis">😊 Polish + emojis</button>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-h">⊟ Summarize</div>
+          <div class="hint">Opens the summary in a window — there you can also <b>simplify</b> it for non-experts or translate it.</div>
+          <div class="row2">
+            <select id="summ-len" class="summ-opt" title="Summary length">
+              <option value="short">Short</option>
+              <option value="standard" selected>Standard</option>
+              <option value="detailed">Detailed</option>
+            </select>
+            <label class="summ-chk" title="Write the summary directly in the language chosen under Translate"><input type="checkbox" id="summ-lang">in translation language</label>
+          </div>
+          <button class="act summ-btn wide" id="summBtn" onclick="doSummarize()" title="Summarize the text with the AI model above">⊟ Summarize</button>
+        </div>
+
+        <div class="grp">
+          <div class="grp-h">⇄ Translate</div>
+          <div class="row2">
+            <select id="xlate-lang" title="Target language">
+              <option value="DE|German">German</option>
+              <option value="FR|French">French</option>
+              <option value="ES|Spanish">Spanish</option>
+              <option value="IT|Italian">Italian</option>
+              <option value="PT|Portuguese">Portuguese</option>
+              <option value="NL|Dutch">Dutch</option>
+              <option value="PL|Polish">Polish</option>
+              <option value="RU|Russian">Russian</option>
+              <option value="UK|Ukrainian">Ukrainian</option>
+              <option value="JA|Japanese">Japanese</option>
+              <option value="ZH|Chinese">Chinese</option>
+              <option value="AR|Arabic">Arabic</option>
+              <option value="EN-GB|English (UK)">English (UK)</option>
+              <option value="EN-US|English (US)">English (US)</option>
+            </select>
+            <select id="xlate-provider" title="Translation engine">
+              <option value="deepl">DeepL ★</option>
+              <option value="anthropic">Claude Sonnet 4.6</option>
+              <option value="groq">Groq</option>
+              <option value="openai">OpenAI</option>
+              <option value="polish">AI model above ✦</option>
+            </select>
+          </div>
+          <button class="act xlate-btn wide" id="xlateBtn" onclick="doTranslate()" title="Translate the whole text in the editor">⇄ Translate</button>
+          <div class="hint">Translates everything in the editor. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</div>
+        </div>
+
+        <div class="grp">
+          <div class="grp-h">⬇ Save &amp; share</div>
+          <div class="row4">
+            <button class="act" onclick="doCopy()" title="Copy the text to the clipboard">⧉ Copy</button>
+            <button class="act docx-btn" onclick="doDocx()" title="Save as a Word document">Word</button>
+            <button class="act" onclick="doTxt()" title="Save as a plain text file">Text</button>
+            <button class="act" onclick="doSrt()" title="Save as subtitles (SRT, with times)">SRT</button>
+          </div>
+          <button class="act hist-btn wide" onclick="openHistory()" title="Earlier texts — saved automatically when you stop or import">🕐 History</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- ═════════════ Help ═════════════ -->
+<div class="overlay" id="help-overlay" onclick="if(event.target===this)closeHelp()">
+  <div class="modal" style="max-width:660px">
+    <div class="mhdr">
+      <div class="mtitle">❔ How VoiceScribe works</div>
+      <button class="icon-btn" onclick="closeHelp()">✕</button>
+    </div>
+    <div class="mbody help">
+      <h4>1 · Get your text</h4>
+      <p><b>Dictate:</b> press <em>Start dictating</em> (or <kbd>Space</kbd>) and speak. Press it again or <em>Stop</em> (<kbd>Esc</kbd>) when you are done. Under <em>Speech engine &amp; language</em> you choose the language you speak and the engine: <b>Web Speech</b> is free; the others need an API key in your .env file and are more accurate.</p>
+      <p><b>Import:</b> choose or drop a Word (.docx), PDF or text file. Scanned PDFs have no text inside — run OCR on them first.</p>
+      <h4>2 · Your text</h4>
+      <p>You can type in the editor at any time. <b>✎ Edit</b> pauses a running dictation so you can correct something; press it again to carry on. <b>Auto punctuation</b>: switch it off if you dictate punctuation yourself.</p>
+      <h4>3 · Work with your text</h4>
+      <ul>
+        <li><b>Polish</b> — tidies punctuation, grammar and paragraphs. <b>Polish + emojis</b> adds fitting emojis.</li>
+        <li><b>Summarize</b> — short, standard or detailed. In the summary window you can <b>✎ Simplify</b> it (plain words, medical and technical terms explained), <b>translate</b> it, save it as Word or put it in the editor.</li>
+        <li><b>Translate</b> — translates the whole editor text. DeepL is usually best; the AI models are an alternative.</li>
+        <li><b>Save &amp; share</b> — copy, or save as Word, text or subtitles (SRT). <b>History</b> keeps your last 30 texts.</li>
+      </ul>
+      <p>Polish, Translate and “→ Editor” can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd> in the editor.</p>
+      <h4>Keyboard</h4>
+      <p><kbd>Space</kbd> start / stop · <kbd>Esc</kbd> stop · <kbd>Ctrl</kbd>+<kbd>O</kbd> import · <kbd>Ctrl</kbd>+<kbd>K</kbd> clear · <kbd>Ctrl</kbd>+<kbd>,</kbd> settings</p>
+      <h4>Voice commands while dictating</h4>
+      <p class="vcmd"><kbd>full stop</kbd> <kbd>comma</kbd> <kbd>question mark</kbd> <kbd>exclamation</kbd> <kbd>dash</kbd> <kbd>colon</kbd> <kbd>new line</kbd> <kbd>new paragraph</kbd> <kbd>delete</kbd></p>
+      <h4>API keys</h4>
+      <p>All AI features go through the local proxy: start it with <b>node proxy.js</b> and open <b>http://localhost:3010</b>. Keys live only in the <b>.env</b> file next to proxy.js — see ⚙ Settings for which ones are found.</p>
+    </div>
+    <div class="mfoot">
+      <button class="sec-btn" onclick="showWelcomeAgain()">Show the welcome guide again</button>
+      <button class="save-btn" onclick="closeHelp()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="hist-overlay" onclick="histOverlayClick(event)">
+  <div class="modal" style="max-width:640px">
+    <div class="mhdr">
+      <div class="mtitle">🕐 History — your last 30 texts</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="sec-btn" onclick="clearHistory()" style="font-size:10px;padding:6px 10px">Clear all</button>
+        <button class="icon-btn" onclick="closeHistory()">✕</button>
+      </div>
+    </div>
+    <div class="mbody" style="padding:12px 16px;max-height:60vh;overflow-y:auto" id="hist-list">
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="summ-overlay" onclick="summOverlayClick(event)">
+  <div class="modal" style="max-width:620px">
+    <div class="mhdr">
+      <div class="mtitle">📋 Summary</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="sec-btn" onclick="copySummary()" style="font-size:10px;padding:6px 10px">Copy</button>
+        <button class="icon-btn" onclick="closeSummary()">✕</button>
+      </div>
+    </div>
+    <div class="summ-meta" id="summ-meta"></div>
+    <div class="summ-body" id="summ-content"></div>
+    <div class="mfoot wrap">
+      <select id="summ-xlate-lang" class="summ-opt" title="Translate the summary into…"></select>
+      <select id="summ-xlate-provider" class="summ-opt" title="Translation engine"></select>
+      <button class="sec-btn xlate-btn" id="summXlateBtn" onclick="translateSummary()" title="Translate the summary into the language chosen on the left" style="font-size:10px;padding:8px 12px">⇄ Translate</button>
+      <button class="sec-btn" id="summSimpBtn" onclick="simplifySummary()" title="Rewrite in plain everyday language — explains medical and technical terms (model chosen next to POLISH)" style="font-size:10px;padding:8px 12px;border-color:rgba(245,158,11,.45);color:var(--amber)">✎ Simplify</button>
+      <button class="sec-btn" id="summOrigBtn" onclick="toggleSummaryOriginal()" style="display:none;font-size:10px;padding:8px 12px">Show original</button>
+      <span style="flex:1"></span>
+      <button class="sec-btn docx-btn" onclick="summaryDocx()" style="font-size:10px;padding:8px 12px">⬇ Word</button>
+      <button class="sec-btn" onclick="summaryToEditor()" title="Put the summary into the editor (the current text is saved to HISTORY)" style="font-size:10px;padding:8px 12px">→ Editor</button>
+      <button class="sec-btn" onclick="closeSummary()" style="font-size:10px;padding:8px 12px">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mtitle">Settings · API keys</div>
+      <button class="icon-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="mnote">API keys are read <strong>only from the .env file</strong> next to proxy.js — nothing is stored in this browser.
+        To change a key: edit <strong>.env</strong>, then restart the proxy (close its window and run <strong>node proxy.js</strong> again).
+        Compare the last 4 characters below with your provider dashboard.</div>
+      <div id="key-list"></div>
+      <div id="old-keys" style="display:none">
+        <div class="mnote" style="color:var(--amber,#f59e0b)">Old keys are still saved in this browser from an earlier version. They are <strong>no longer used</strong>.
+          If one of them is missing from .env, copy it there first.</div>
+        <div id="old-key-list"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="sec-btn" onclick="copyOldKeys()">Copy as .env lines</button>
+          <button class="sec-btn" onclick="removeOldKeys()">Remove from browser</button>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="sec-btn" onclick="refreshKeyStatus(true)">Re-check</button>
+      <button class="save-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+'use strict';
+
+// ── AI Config ─────────────────────────────────────────────────────
+// Loaded from ai-config.json — edit that file, not this one.
+// Falls back to safe defaults if file not found.
+var AI_CONFIG = null;
+
+// ai-config.json is loaded wholesale and replaces the built-in defaults, so
+// any field missing from that file simply does not exist at runtime — which is
+// how proxyPath came out as undefined and produced POSTs to /undefined.
+// These paths are properties of THIS tool's own proxy.js, not of the external
+// APIs, so they are filled in here rather than expected in the shared config.
+function normaliseConfig(cfg) {
+  cfg = cfg || {};
+  cfg.openai = cfg.openai || {};
+  cfg.groq   = cfg.groq   || {};
+  if (!cfg.openai.proxyPath)    cfg.openai.proxyPath    = '/proxy/openai';
+  if (!cfg.openai.chatEndpoint) cfg.openai.chatEndpoint = 'https://api.openai.com/v1/chat/completions';
+  if (!cfg.groq.proxyPath)      cfg.groq.proxyPath      = '/proxy/groq';
+  if (!cfg.groq.endpoint)       cfg.groq.endpoint       = 'https://api.groq.com/openai/v1';
+  if (cfg.anthropic && !cfg.anthropic.proxyPath) cfg.anthropic.proxyPath = '/proxy/anthropic';
+  if (cfg.gemini    && !cfg.gemini.proxyPath)    cfg.gemini.proxyPath    = '/proxy/gemini';
+  if (cfg.deepl     && !cfg.deepl.proxyPath)     cfg.deepl.proxyPath     = '/proxy/deepl';
+  return cfg;
+}
+
+function loadConfig(cb) {
+  fetch('./ai-config.json')
+    .then(function(r){ return r.json(); })
+    .then(function(cfg){
+      AI_CONFIG = normaliseConfig(cfg);
+      populateModelDropdowns();
+      cb();
+    })
+    .catch(function(err){
+      console.warn('ai-config.json not found, using built-in defaults:', err);
+      AI_CONFIG = normaliseConfig({
+        anthropic: { apiVersion: '2023-06-01', endpoint: 'https://api.anthropic.com/v1/messages', proxyPath: '/proxy/anthropic',
+          models: { standard: { id: 'claude-sonnet-4-6', maxOutput: 8192 } } },
+        gemini:    { endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/', proxyPath: '/proxy/gemini',
+          models: { fast: { id: 'gemini-3.1-flash-lite' }, standard: { id: 'gemini-3-flash-preview' }, premium: { id: 'gemini-3.1-pro-preview' } } },
+        openai:    { chatEndpoint: 'https://api.openai.com/v1/chat/completions', proxyPath: '/proxy/openai',
+          realtime: {
+          wsEndpoint: 'wss://api.openai.com/v1/realtime', transcribeIntent: '?intent=transcription',
+          subprotocols: ['realtime'],
+          sessionUpdate: { type: 'session.update', sessionType: 'transcription', audioFormat: { type: 'audio/pcm', rate: 24000 } },
+          transcribeModels: { fast: 'gpt-4o-mini-transcribe', standard: 'gpt-4o-transcribe', premium: 'gpt-realtime-whisper' }
+        }},
+        groq:      { endpoint: 'https://api.groq.com/openai/v1', proxyPath: '/proxy/groq',
+          audioModels: { fast: { id: 'whisper-large-v3-turbo' }, standard: { id: 'whisper-large-v3' } } },
+        deepl:     { endpointPaid: 'https://api.deepl.com/v2/translate', endpointFree: 'https://api-free.deepl.com/v2/translate', proxyPath: '/proxy/deepl' }
+      });
+      populateModelDropdowns();
+      cb();
+    });
+}
+
+function populateModelDropdowns() {
+  // Gemini model dropdown
+  var gmSel = G('gm-model');
+  if (gmSel && AI_CONFIG.gemini && AI_CONFIG.gemini.models) {
+    var current = gmSel.value;
+    gmSel.innerHTML = '';
+    var m = AI_CONFIG.gemini.models;
+    var opts = [
+      { val: m.standard.id, label: '3 Flash Preview (standard)' },
+      { val: m.fast.id,     label: '3.1 Flash-Lite (fast)' },
+      { val: m.premium.id,  label: '3.1 Pro Preview (premium)' }
+    ];
+    opts.forEach(function(o) {
+      var el = document.createElement('option');
+      el.value = o.val; el.textContent = o.label;
+      if (o.val === current || (!current && o.val === m.standard.id)) el.selected = true;
+      gmSel.appendChild(el);
+    });
+  }
+  // OpenAI transcribe model dropdown
+  var oaSel = G('oa-model');
+  if (oaSel && AI_CONFIG.openai && AI_CONFIG.openai.realtime) {
+    var tm = AI_CONFIG.openai.realtime.transcribeModels;
+    oaSel.innerHTML = '';
+    [
+      { val: tm.standard, label: tm.standard },
+      { val: tm.fast,     label: tm.fast },
+      { val: tm.premium,  label: tm.premium }
+    ].forEach(function(o) {
+      var el = document.createElement('option');
+      el.value = o.val; el.textContent = o.label;
+      if (o.val === tm.standard) el.selected = true;
+      oaSel.appendChild(el);
+    });
+  }
+  // Groq audio model dropdown
+  var grSel = G('gr-model');
+  if (grSel && AI_CONFIG.groq && AI_CONFIG.groq.audioModels) {
+    var am = AI_CONFIG.groq.audioModels;
+    grSel.innerHTML = '';
+    [
+      { val: am.standard.id, label: 'large-v3 (standard)' },
+      { val: am.fast.id,     label: 'large-v3-turbo (fast)' }
+    ].forEach(function(o) {
+      var el = document.createElement('option');
+      el.value = o.val; el.textContent = o.label;
+      if (o.val === am.fast.id) el.selected = true;
+      grSel.appendChild(el);
+    });
+  }
+}
+
+// ── DOM ───────────────────────────────────────────────────────────
+var G = function(id){ return document.getElementById(id); };
+var mainBtn = G('mainBtn'), stopBtn = G('stopBtn'), mainLbl = G('mainLbl');
+var vdot = G('vdot'), vlbl = G('vlbl'), vtmr = G('vtmr');
+var ibox = G('ibox'), cfill = G('cfill'), cbar = G('cbar');
+var out  = G('out'), ci = G('ci'), toast = G('toast');
+var cv   = G('cv'), cx = cv.getContext('2d');
+
+// ── State ─────────────────────────────────────────────────────────
+var engine = 'webspeech';
+var going = false, proc = false;
+var finalText = '', segs = [], totalS = 0, chunkN = 0, recStart = 0;
+
+// Web Speech
+var recog = null, wsGo = false;
+
+// Whisper
+var mRec = null, mChunks = [], mTimer = null, mStream = null, mMime = '';
+
+// Audio viz
+var aC = null, anl = null, vizAnim = null, timerIv = null;
+
+// ── Cost tracking ─────────────────────────────────────────────────
+var sessionCost = 0;
+
+// Prices per model — audio in $/hr, LLM in $/M tokens
+var AUDIO_PRICE = {
+  'whisper-large-v3':          0.111,
+  'whisper-large-v3-turbo':    0.04
+};
+var LLM_PRICE = {
+  // Groq
+  'llama-3.3-70b-versatile': { in: 0.59, out: 0.79 },
+  // OpenAI
+  'gpt-4o':                  { in: 2.50, out: 10.00 },
+  // Anthropic
+  'claude-sonnet-4-6':       { in: 3.00, out: 15.00 }
+};
+// Minimum billing per Whisper request: 10 seconds
+var WHISPER_MIN_SECS = 10;
+
+function addAudioCost(audioBlob, modelId) {
+  // Estimate duration from blob size — compressed audio ~32kbps typical
+  // Better: use chunkSecs() as the actual elapsed time per chunk
+  var secs = Math.max(WHISPER_MIN_SECS, chunkSecs());
+  var pricePerHr = AUDIO_PRICE[modelId] || 0.111;
+  var cost = (secs / 3600) * pricePerHr;
+  sessionCost += cost;
+  updateCostDisplay();
+}
+
+function addLLMCost(usage, modelId) {
+  // usage is { in, out } (normalised by proxy /proxy/llm)
+  if (!usage) return;
+  var table = (AI_CONFIG && AI_CONFIG._pricing && AI_CONFIG._pricing.llm) || {};
+  var p = table[modelId] || LLM_PRICE[modelId];
+  if (!p) return;
+  var cost = ((usage.in || 0) / 1e6) * p.in
+           + ((usage.out || 0) / 1e6) * p.out;
+  sessionCost += cost;
+  updateCostDisplay();
+}
+
+function updateCostDisplay() {
+  var el = G('scost');
+  if (!el) return;
+  // Show more decimals for very small costs
+  var s = sessionCost < 0.001
+    ? '$' + sessionCost.toFixed(6)
+    : sessionCost < 0.01
+      ? '$' + sessionCost.toFixed(5)
+      : '$' + sessionCost.toFixed(4);
+  el.textContent = s;
+  el.title = 'Estimated API cost this session: ' + s;
+}
+
+function resetCost() { sessionCost = 0; updateCostDisplay(); }
+
+// ── Keyboard (capture phase — runs before browser default) ────────
+document.addEventListener('keydown', function(e) {
+  var tag = document.activeElement ? document.activeElement.tagName : '';
+  if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && tag !== 'BUTTON') {
+    e.preventDefault(); handleMain(); return;
+  }
+  if (e.code === 'Escape') { stopAll(); return; }
+  if (e.ctrlKey && e.code === 'KeyK')  { e.preventDefault(); clearAll(); return; }
+  if (e.ctrlKey && e.code === 'Comma') { e.preventDefault(); openModal(); return; }
+  if (e.ctrlKey && e.code === 'KeyO')  { e.preventDefault(); pickDocument(); return; }
+}, true);
+
+// ── Init ──────────────────────────────────────────────────────────
+window.addEventListener('load', function() {
+  loadConfig(function() {
+  initKeysAndModels();
+  drawFlat();
+  ibox.style.display = 'none';
+  cbar.style.display = 'none';
+  // Restore auto-punct state
+  var ap = localStorage.getItem('vs_autopunct');
+  if (ap === '0') { autoPunct = true; toggleAutoPunct(); } // toggles to false
+  var savedSize = localStorage.getItem('vs_fontsize') || '16';
+  var slider = G('font-slider');
+  if (slider) { slider.value = savedSize; setFontSize(savedSize); }
+  var xpEl = G('xlate-provider');
+  if (xpEl) xpEl.addEventListener('change', function(){ localStorage.setItem('vs_xlate_provider', xpEl.value); });
+  var xlEl = G('xlate-lang');
+  if (xlEl) xlEl.addEventListener('change', function(){ localStorage.setItem('vs_xlate_lang', xlEl.value); });
+  var slEl = G('summ-len'), sgEl = G('summ-lang');
+  try { if (localStorage.getItem('vs_summ_len')) slEl.value = localStorage.getItem('vs_summ_len'); sgEl.checked = localStorage.getItem('vs_summ_lang') === '1'; } catch(e) {}
+  slEl.addEventListener('change', function(){ try { localStorage.setItem('vs_summ_len', slEl.value); } catch(e) {} });
+  sgEl.addEventListener('change', function(){ try { localStorage.setItem('vs_summ_lang', sgEl.checked ? '1' : '0'); } catch(e) {} });
+  }); // end loadConfig
+});
+
+// ── Engine switch ─────────────────────────────────────────────────
+function switchEngine(e) {
+  if (going || proc) { showT('Stop recording first', 'err'); return; }
+  engine = e;
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.e === e); });
+  document.querySelectorAll('.cfg').forEach(function(c){ c.classList.remove('on'); });
+  G('cfg-' + e).classList.add('on');
+  ibox.style.display = (e === 'webspeech' || e === 'openai') ? '' : 'none';
+  cbar.style.display = e === 'webspeech' ? '' : 'none';
+  ci.textContent = '';
+  setViz('', 'STANDBY');
+}
+
+// ── Button ────────────────────────────────────────────────────────
+function handleMain() {
+  if (proc) return;
+  going ? stopAll() : startRec();
+}
+
+function startRec() {
+  if (engine === 'webspeech') startWS();
+  else if (engine === 'openai') startOpenAIStream();
+  else if (engine === 'gemini') startGemini();
+  else startGroq();
+}
+
+function stopAll() {
+  if (!going && !proc) return;
+  if (engine === 'webspeech') stopWS();
+  else if (engine === 'openai') stopOpenAIStream();
+  else if (engine === 'gemini') stopGemini();
+  else stopGroq();
+}
+
+function setBtn(s) {
+  mainBtn.className = 'main-btn ' + s;
+  if (s === 'idle')  { mainLbl.textContent = 'Start dictating';       stopBtn.disabled = true;  proc = false; }
+  if (s === 'rec')   { mainLbl.textContent = 'Recording… press to stop';  stopBtn.disabled = false; }
+  if (s === 'proc')  { mainLbl.textContent = 'Processing…'; stopBtn.disabled = false; proc = true; }
+}
+
+function setViz(dc, lbl) {
+  vdot.className = 'vdot ' + dc;
+  vlbl.textContent = lbl;
+  out.className = dc === 'rec' ? 'rec' : '';
+}
+
+function stats() {
+  var t = out.value.trim();
+  G('sw').textContent = t ? t.split(/\s+/).filter(Boolean).length : 0;
+  G('sc').textContent = out.value.length;
+  G('ss').textContent = segs.length;
+}
+out.addEventListener('input', stats);
+
+// ── Web Speech ────────────────────────────────────────────────────
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var wsLang = 'en-GB';
+var wsMicStream = null; // held open for entire session — prevents re-prompting on restart
+
+function makeRecog() {
+  var r = new SR();
+  r.continuous = true;
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+  r.lang = wsLang;
+
+  r.onstart = function() {
+    if (!going) {
+      going = true; wsGo = true;
+      setBtn('rec'); setViz('rec', 'RECORDING');
+      if (wsMicStream) startVizStream(wsMicStream); else startVizMic();
+      startTimer();
+    }
+  };
+
+  r.onend = function() {
+    if (wsGo && going) {
+      recog = makeRecog();
+      setTimeout(function(){ try { recog.start(); } catch(e){} }, 50);
+    } else {
+      going = false;
+      setBtn('idle'); setViz('done', 'COMPLETE');
+      stopViz(); stopTimer();
+      // Release mic stream when fully stopped
+      if (wsMicStream) { wsMicStream.getTracks().forEach(function(t){ t.stop(); }); wsMicStream = null; }
+    }
+  };
+
+  r.onerror = function(e) {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    var msgs = {
+      'not-allowed':'Mic access denied',
+      'language-not-supported':'Language not supported',
+      'network':'Network error — needs internet',
+      'audio-capture':'No microphone found',
+      'service-not-allowed':'Speech service blocked'
+    };
+    showT(msgs[e.error] || 'Error: ' + e.error, 'err');
+    if (['not-allowed','language-not-supported','audio-capture','service-not-allowed'].indexOf(e.error) >= 0) {
+      wsGo = false; going = false;
+      setBtn('idle'); setViz('', 'STANDBY'); stopViz(); stopTimer();
+      if (wsMicStream) { wsMicStream.getTracks().forEach(function(t){ t.stop(); }); wsMicStream = null; }
+    }
+  };
+
+  r.onresult = function(e) {
+    var interim = '';
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      var r2 = e.results[i];
+      if (r2.isFinal) {
+        var t = r2[0].transcript.trim();
+        if (t) {
+          t = applyVoiceCommands(stripAutoPunct(t));
+          segs.push({ s: srtT(totalS), e: srtT(totalS + 3), t: t });
+          totalS += 3;
+          finalText += t + ' ';
+          cfill.style.width = ((r2[0].confidence || 0.9) * 100) + '%';
+        }
+      } else { interim += r2[0].transcript; }
+    }
+    out.value = finalText;
+    out.scrollTop = out.scrollHeight;
+    ibox.textContent = interim;
+    ibox.className = 'interim' + (interim ? ' has' : '');
+    stats();
+  };
+
+  return r;
+}
+
+async function startWS() {
+  if (!SR) { showT('Web Speech not supported — use Chrome or Edge', 'err'); return; }
+  wsLang = G('ws-lang').value;
+  // Acquire mic once and hold it — browser won't re-prompt on subsequent restarts
+  try {
+    wsMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch(e) { showT('Mic access denied', 'err'); return; }
+  going = false;
+  recog = makeRecog();
+  try { recog.start(); }
+  catch(e) { showT('Failed to start — check mic permissions', 'err'); }
+}
+
+function stopWS() {
+  wsGo = false; going = false;
+  try { recog && recog.stop(); } catch(e){}
+  ibox.textContent = ''; ibox.className = 'interim';
+  setBtn('idle'); setViz('done', 'COMPLETE'); stopViz(); stopTimer();
+  if (wsMicStream) { wsMicStream.getTracks().forEach(function(t){ t.stop(); }); wsMicStream = null; }
+}
+
+
+
+// ── OpenAI Realtime Streaming ─────────────────────────────────────
+// Uses WebSocket to wss://api.openai.com/v1/realtime?intent=transcription
+// Audio path: mic → AudioContext (24kHz) → AudioWorkletNode → PCM16 → base64 → WS
+// AudioWorklet processor loaded as an inline blob so no separate file is needed
+// Events back: conversation.item.input_audio_transcription.delta (word by word)
+//              conversation.item.input_audio_transcription.completed (full turn)
+
+var oaWS = null;
+var oaAudioCtx = null;
+var oaScriptNode = null;
+var oaDeltaMap = {};
+var oaTurnText = '';
+
+function b64FromPCM(arrayBuffer) {
+  var bytes = new Uint8Array(arrayBuffer);
+  var bin = '';
+  for (var i = 0; i < bytes.length; i += 8192) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  }
+  return btoa(bin);
+}
+
+function floatToPCM16(float32) {
+  // Convert Float32Array samples to Int16 PCM ArrayBuffer
+  var buf = new ArrayBuffer(float32.length * 2);
+  var view = new DataView(buf);
+  for (var i = 0; i < float32.length; i++) {
+    var s = Math.max(-1, Math.min(1, float32[i]));
+    view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); // little-endian
+  }
+  return buf;
+}
+
+async function startOpenAIStream() {
+  // The real key stays in .env; the proxy hands out a 10-minute key for this session
+  var key;
+  try {
+    ci.textContent = '⟳  Getting a session key from the proxy…';
+    key = await fetchRealtimeKey(G('oa-model').value, G('oa-lang').value);
+    ci.textContent = '';
+  } catch(err) { ci.textContent = ''; showT(err.message, 'err'); return; }
+
+  try {
+    mStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch(e) { showT('Mic access denied', 'err'); return; }
+
+  going = true; oaTurnText = ''; oaDeltaMap = {};
+  recStart = Date.now();
+  setBtn('rec'); setViz('rec', 'CONNECTING…');
+  startTimer();
+
+  // AudioContext at 24000 Hz — OpenAI requires 24kHz mono PCM16
+  oaAudioCtx = new AudioContext({ sampleRate: 24000 });
+
+  // Load AudioWorklet processor as an inline blob (no separate file needed)
+  var workletCode = [
+    'class PCM16Processor extends AudioWorkletProcessor {',
+    '  process(inputs) {',
+    '    var ch = inputs[0][0];',
+    '    if (ch && ch.length) this.port.postMessage(ch.slice());',
+    '    return true;',
+    '  }',
+    '}',
+    'registerProcessor("pcm16-processor", PCM16Processor);'
+  ].join('\n');
+  var workletBlob = new Blob([workletCode], { type: 'application/javascript' });
+  var workletUrl  = URL.createObjectURL(workletBlob);
+
+  await oaAudioCtx.audioWorklet.addModule(workletUrl);
+  URL.revokeObjectURL(workletUrl);
+
+  var micSrc = oaAudioCtx.createMediaStreamSource(mStream);
+  oaScriptNode = new AudioWorkletNode(oaAudioCtx, 'pcm16-processor');
+
+  oaScriptNode.port.onmessage = function(e) {
+    if (!oaWS || oaWS.readyState !== WebSocket.OPEN) return;
+    var pcm16 = floatToPCM16(e.data);
+    oaWS.send(JSON.stringify({
+      type: 'input_audio_buffer.append',
+      audio: b64FromPCM(pcm16)
+    }));
+  };
+
+  micSrc.connect(oaScriptNode);
+  oaScriptNode.connect(oaAudioCtx.destination);
+
+  // Visualizer from same mic stream
+  startVizStream(mStream);
+
+  // Open WebSocket — subprotocol auth works in Chrome & Edge including from file://
+  oaWS = new WebSocket(
+    AI_CONFIG.openai.realtime.wsEndpoint + AI_CONFIG.openai.realtime.transcribeIntent,
+    AI_CONFIG.openai.realtime.subprotocols.concat(['openai-insecure-api-key.' + key])
+  );
+
+  oaWS.onopen = function() {
+    // Configure transcription session
+    var lang = G('oa-lang').value;
+    var model = G('oa-model').value;
+    var sessionCfg = {
+      type: AI_CONFIG.openai.realtime.sessionUpdate.type,
+      session: {
+        type: AI_CONFIG.openai.realtime.sessionUpdate.sessionType,
+        audio: {
+          input: {
+            format: AI_CONFIG.openai.realtime.sessionUpdate.audioFormat,
+            transcription: { model: model },
+            turn_detection: {
+              type: 'server_vad',
+              threshold: 0.5,
+              prefix_padding_ms: 300,
+              silence_duration_ms: 500
+            }
+          }
+        }
+      }
+    };
+    if (lang) sessionCfg.session.audio.input.transcription.language = lang;
+    oaWS.send(JSON.stringify(sessionCfg));
+    setViz('rec', 'RECORDING');
+    ci.textContent = '● Streaming to OpenAI…';
+    // AudioWorkletNode is already connected and sending audio as WS opens
+  };
+
+  oaWS.onmessage = function(e) {
+    var msg;
+    try { msg = JSON.parse(e.data); } catch(_) { return; }
+
+    // Word-by-word deltas (gpt-4o-transcribe only)
+    if (msg.type === 'conversation.item.input_audio_transcription.delta') {
+      var delta = msg.delta || '';
+      if (!delta) return;
+      var itemId = msg.item_id;
+      if (!oaDeltaMap[itemId]) oaDeltaMap[itemId] = '';
+      oaDeltaMap[itemId] += delta;
+      // Show live interim text
+      ibox.textContent = oaDeltaMap[itemId];
+      ibox.className = 'interim has';
+      ibox.style.display = '';
+    }
+
+    // Turn completed — commit to transcript
+    if (msg.type === 'conversation.item.input_audio_transcription.completed') {
+      var transcript = (msg.transcript || '').trim();
+      if (transcript) {
+        // Clear the interim for this item
+        delete oaDeltaMap[msg.item_id];
+        ibox.textContent = '';
+        ibox.className = 'interim';
+
+        var now = (Date.now() - recStart) / 1000;
+        segs.push({ s: srtT(Math.max(0, now - 5)), e: srtT(now), t: transcript });
+        finalText += applyVoiceCommands(stripAutoPunct(transcript)) + ' ';
+        out.value = finalText;
+        out.scrollTop = out.scrollHeight;
+        stats();
+        ci.textContent = '✓  Turn complete';
+      }
+    }
+
+    if (msg.type === 'error') {
+      showT('OpenAI: ' + (msg.error && msg.error.message || 'Unknown error'), 'err');
+    }
+  };
+
+  oaWS.onerror = function() { showT('WebSocket error — check the OpenAI key in .env & your network', 'err'); };
+
+  oaWS.onclose = function(e) {
+    if (going) {
+      showT('Connection closed (code ' + e.code + ')', 'err');
+      stopOpenAIStream();
+    }
+  };
+}
+
+function stopOpenAIStream() {
+  going = false;
+  // Calculate cost based on audio duration — $0.06/min for gpt-4o-realtime audio input
+  var oaModel = G('oa-model') ? G('oa-model').value : AI_CONFIG.openai.realtime.transcribeModels.standard;
+  var pricePerMin = oaModel === 'gpt-4o-mini-transcribe' ? 0.003 : 0.006;
+  var mins = (Date.now() - recStart) / 60000;
+  sessionCost += mins * pricePerMin;
+  updateCostDisplay();
+  // Flush any remaining delta text as a final segment
+  Object.keys(oaDeltaMap).forEach(function(id) {
+    var t = (oaDeltaMap[id] || '').trim();
+    if (t) {
+      var now = (Date.now() - recStart) / 1000;
+      segs.push({ s: srtT(Math.max(0, now - 5)), e: srtT(now), t: t });
+      finalText += applyVoiceCommands(stripAutoPunct(t)) + ' ';
+    }
+  });
+  oaDeltaMap = {};
+  if (finalText) { out.value = finalText; out.scrollTop = out.scrollHeight; stats(); }
+
+  if (oaWS) { try { oaWS.close(); } catch(_){} oaWS = null; }
+  if (oaScriptNode) { try { oaScriptNode.disconnect(); } catch(_){} oaScriptNode = null; }
+  if (oaAudioCtx) { try { oaAudioCtx.close(); } catch(_){} oaAudioCtx = null; }
+  if (mStream) { mStream.getTracks().forEach(function(t){ t.stop(); }); mStream = null; }
+
+  ibox.textContent = ''; ibox.className = 'interim';
+  stopViz(); stopTimer();
+  setBtn('idle'); setViz('done', 'COMPLETE');
+  setTimeout(function(){ ci.textContent = ''; }, 2000);
+}
+
+// ── Groq Whisper (chunk-based) ────────────────────────────────────
+// Whisper hallucinates stock phrases on silent/near-silent audio — filter them out
+var HALLUCINATIONS = [
+  'thank you', 'thanks for watching', 'thanks for listening',
+  'please subscribe', 'like and subscribe', 'see you next time',
+  'bye', 'bye bye', 'goodbye', 'you', 'you.', '.',
+  'subtitles by', 'subtitled by', 'transcribed by',
+  'www.', 'http', '[music]', '[applause]', '[silence]', '[ Silence ]'
+];
+
+function isHallucination(text) {
+  var t = text.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+  // Exact match against known phrases
+  if (HALLUCINATIONS.indexOf(text.toLowerCase().trim()) >= 0) return true;
+  if (HALLUCINATIONS.indexOf(t) >= 0) return true;
+  // Very short chunks that are just punctuation or a single common word
+  if (text.length < 4) return true;
+  // Repeated character garbage e.g. "......" or "------"
+  if (/^(.)\1{3,}$/.test(text.trim())) return true;
+  return false;
+}
+// ── Voice Commands ────────────────────────────────────────────────
+// Prefix "x" prevents confusion with literal words
+// e.g. "x full stop" → "." and next word capitalised
+function applyVoiceCommands(t) {
+  // Map of spoken phrase → replacement
+  // Order matters — longer phrases first to avoid partial matches
+  var commands = [
+    [/\bfull stop\b/gi,        '__FULLSTOP__'],
+    [/\bquestion mark\b/gi,    '__QUESTION__'],
+    [/\bexclamation mark\b/gi, '__EXCLAIM__'],
+    [/\bexclamation\b/gi,      '__EXCLAIM__'],
+    [/\bcomma\b/gi,            ','],
+    [/\bdash\b/gi,             ' — '],
+    [/\bcolon\b/gi,            ':'],
+    [/\bsemicolon\b/gi,        ';'],
+    [/\bnew\s*paragraph\b/gi,  '__PARA__'],
+    [/\bnew\s*line\b/gi,       '__LINE__'],
+    [/\bdelete\b/gi,           '__DELETE__']
+  ];
+
+  commands.forEach(function(cmd) {
+    t = t.replace(cmd[0], cmd[1]);
+  });
+
+  // Handle delete — remove the last word before the marker
+  t = t.replace(/\S+\s*__DELETE__/g, '').replace(/__DELETE__/g, '');
+
+  // Handle structure markers
+  t = t.replace(/__PARA__/g, '\n\n');
+  t = t.replace(/__LINE__/g, '\n');
+
+  // Handle punctuation + capitalise next word
+  ['__FULLSTOP__', '__QUESTION__', '__EXCLAIM__'].forEach(function(marker) {
+    var punct = marker === '__FULLSTOP__' ? '.' : marker === '__QUESTION__' ? '?' : '!';
+    // Replace marker + optional space + next word, capitalising the word
+    t = t.replace(new RegExp(marker + '\\s*(\\S)', 'g'), function(_, nextChar) {
+      return punct + ' ' + nextChar.toUpperCase();
+    });
+    // Handle marker at end of string
+    t = t.replace(new RegExp(marker, 'g'), punct);
+  });
+
+  // Also capitalise the very first character
+  t = t.replace(/^\s*([a-z])/, function(_, c) { return c.toUpperCase(); });
+
+  return t;
+}
+
+// ── Auto-punctuation toggle ───────────────────────────────────────
+var autoPunct = true;
+
+function toggleAutoPunct() {
+  autoPunct = !autoPunct;
+  var btn = G('autopunctBtn');
+  btn.textContent = 'Auto punctuation: ' + (autoPunct ? 'on' : 'off');
+  btn.className = 'tbtn toggle ' + (autoPunct ? 'on' : 'off');
+  try { localStorage.setItem('vs_autopunct', autoPunct ? '1' : '0'); } catch(e) {}
+}
+
+function stripAutoPunct(t) {
+  if (autoPunct) return t;
+  // Remove punctuation inserted by engines — keep apostrophes and hyphens in words
+  return t
+    .replace(/([a-zA-Z0-9])[.,!?;:]+(\s|$)/g, '$1$2')
+    .replace(/^[.,!?;:]+\s*/g, '')
+    .trim();
+}
+
+function chunkSecs() {
+  var el = G('gr-chunk');
+  return el ? parseInt(el.value) : 10;
+}
+
+function bestMime() {
+  var types = ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/ogg','audio/mp4'];
+  for (var i = 0; i < types.length; i++) {
+    try { if (MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch(e){}
+  }
+  return '';
+}
+
+function mimeExt(mime) {
+  if (!mime) return 'webm';
+  if (mime.indexOf('ogg') >= 0) return 'ogg';
+  if (mime.indexOf('mp4') >= 0) return 'mp4';
+  return 'webm';
+}
+
+async function startGroq() {
+  if (!requireProxy() || !requireKey('groq')) return;
+  try {
+    mStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch(e) { showT('Mic access denied', 'err'); return; }
+  mMime = bestMime();
+  going = true; chunkN = 0; recStart = Date.now();
+  setBtn('rec'); setViz('rec', 'RECORDING');
+  startVizStream(mStream); startTimer();
+  groqCapture();
+  mTimer = setTimeout(groqRotate, chunkSecs() * 1000);
+}
+
+function groqCapture() {
+  mChunks = [];
+  var opts = mMime ? { mimeType: mMime } : {};
+  mRec = new MediaRecorder(mStream, opts);
+  mRec.ondataavailable = function(e) { if (e.data && e.data.size > 0) mChunks.push(e.data); };
+  mRec.start(100);
+}
+
+function groqRotate() {
+  if (!going) return;
+  clearTimeout(mTimer);
+
+  // Stop current recorder and wait for final data before snapshotting
+  var oldRec = mRec;
+  var snapN = ++chunkN;
+
+  oldRec.addEventListener('stop', function() {
+    var snapChunks = mChunks;  // grab after stop so all data is flushed
+    var snapMime = oldRec.mimeType || mMime || 'audio/webm';
+
+    // Start new capture immediately
+    groqCapture();
+    if (going) mTimer = setTimeout(groqRotate, chunkSecs() * 1000);
+
+    var blob = new Blob(snapChunks, { type: snapMime });
+    if (blob.size < 1000) return; // skip if too small to be valid audio
+    ci.textContent = '⟳  Chunk ' + snapN + '…';
+    groqTranscribe(blob, snapN, snapMime);
+  }, { once: true });
+
+  try { oldRec.requestData(); } catch(e){}
+  oldRec.stop();
+}
+
+async function groqTranscribe(blob, num, mime) {
+  try {
+    var ext = mimeExt(mime);
+    var fd = new FormData();
+    fd.append('file', blob, 'audio.' + ext);  // filename extension must match format
+    fd.append('model', G('gr-model').value);
+    var lang = G('gr-lang').value; if (lang) fd.append('language', lang);
+    fd.append('response_format', 'text');
+    var r = await fetch('/proxy/groq-audio', { method: 'POST', body: fd });  // key added by proxy from .env
+    if (!r.ok) {
+      var e2 = await r.json().catch(function(){ return {}; });
+      throw new Error(e2.error ? e2.error.message : ('HTTP ' + r.status));
+    }
+    var text = await r.text();
+    if (text && text.trim()) {
+      var t = text.trim();
+      if (isHallucination(t)) { ci.textContent = '⚠  Chunk ' + num + ' filtered (silence)'; return; }
+      t = applyVoiceCommands(stripAutoPunct(t));
+      var now = (Date.now() - recStart) / 1000;
+      segs.push({ s: srtT(Math.max(0, now - chunkSecs())), e: srtT(now), t: t });
+      finalText += t + ' ';
+      out.value = finalText; out.scrollTop = out.scrollHeight; stats();
+    }
+    ci.textContent = '✓  Chunk ' + num + ' done';
+    addAudioCost(blob, G('gr-model').value);
+  } catch(err) {
+    ci.textContent = '✗  Chunk ' + num + ' failed: ' + err.message;
+    showT('Groq error: ' + err.message, 'err');
+  }
+}
+
+function stopGroq() {
+  going = false;
+  clearTimeout(mTimer); stopTimer();
+  if (!mRec || mRec.state === 'inactive') { finishGroq(); return; }
+
+  mRec.addEventListener('stop', function() {
+    var snapChunks = mChunks;
+    var snapMime = mRec.mimeType || mMime || 'audio/webm';
+    if (snapChunks.length > 0 && new Blob(snapChunks).size > 1000) {
+      ci.textContent = '⟳  Final chunk…'; proc = true; setBtn('proc');
+      groqTranscribe(new Blob(snapChunks, { type: snapMime }), ++chunkN, snapMime)
+        .then(finishGroq);
+    } else { finishGroq(); }
+  }, { once: true });
+
+  try { mRec.requestData(); } catch(e){}
+  mRec.stop();
+}
+
+function finishGroq() {
+  going = false; proc = false;
+  if (mStream) { mStream.getTracks().forEach(function(t){ t.stop(); }); mStream = null; }
+  stopViz(); stopTimer();
+  setBtn('idle'); setViz('done', 'COMPLETE');
+  setTimeout(function(){ ci.textContent = ''; }, 2500);
+}
+
+// ── Gemini Transcription (chunk-based, via proxy) ─────────────────
+var gmRec = null, gmChunks = [], gmTimer = null, gmStream = null, gmMime = '';
+var gmChunkN = 0;
+
+function gmChunkSecs() {
+  var el = G('gm-chunk'); return el ? parseInt(el.value) : 5;
+}
+
+async function startGemini() {
+  if (!requireProxy() || !requireKey('gemini')) return;
+  try {
+    gmStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch(e) { showT('Mic access denied', 'err'); return; }
+  gmMime = bestMime();
+  going = true; gmChunkN = 0; recStart = Date.now();
+  setBtn('rec'); setViz('rec', 'RECORDING');
+  startVizStream(gmStream); startTimer();
+  gmCapture();
+  gmTimer = setTimeout(gmRotate, gmChunkSecs() * 1000);
+}
+
+function gmCapture() {
+  gmChunks = [];
+  var opts = gmMime ? { mimeType: gmMime } : {};
+  gmRec = new MediaRecorder(gmStream, opts);
+  gmRec.ondataavailable = function(e) { if (e.data && e.data.size > 0) gmChunks.push(e.data); };
+  gmRec.start(100);
+}
+
+function gmRotate() {
+  if (!going) return;
+  clearTimeout(gmTimer);
+  var oldRec = gmRec;
+  var snapN = ++gmChunkN;
+  oldRec.addEventListener('stop', function() {
+    var snapChunks = gmChunks;
+    var snapMime = oldRec.mimeType || gmMime || 'audio/webm';
+    gmCapture();
+    if (going) gmTimer = setTimeout(gmRotate, gmChunkSecs() * 1000);
+    var blob = new Blob(snapChunks, { type: snapMime });
+    if (blob.size < 1000) return;
+    ci.textContent = '⟳  Chunk ' + snapN + '…';
+    geminiTranscribe(blob, snapN, snapMime);
+  }, { once: true });
+  try { oldRec.requestData(); } catch(e){}
+  oldRec.stop();
+}
+
+async function geminiTranscribe(blob, num, mime) {
+  try {
+    var model  = G('gm-model') ? G('gm-model').value : AI_CONFIG.gemini.models.standard.id;
+    var lang   = G('gm-lang')  ? G('gm-lang').value  : 'en';
+    var prompt = 'Transcribe this audio accurately. Return only the spoken words, no commentary.'
+                + (lang ? ' Language: ' + lang + '.' : '');
+
+    // Convert blob to base64
+    var b64 = await new Promise(function(resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function() { resolve(fr.result.split(',')[1]); };
+      fr.onerror = reject;
+      fr.readAsDataURL(blob);
+    });
+
+    // Route through proxy
+    var r = await fetch(AI_CONFIG.gemini.proxyPath, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: model, prompt: prompt, audio: b64, mimeType: mime })
+    });
+    if (!r.ok) { var e2 = await r.json().catch(function(){ return {}; }); throw new Error(e2.error && e2.error.message || 'HTTP ' + r.status); }
+    var d = await r.json();
+    // Gemini response: candidates[0].content.parts[0].text
+    var text = d.candidates && d.candidates[0] && d.candidates[0].content &&
+               d.candidates[0].content.parts && d.candidates[0].content.parts[0] &&
+               d.candidates[0].content.parts[0].text;
+    text = text && text.trim();
+    if (text) {
+      if (isHallucination(text)) { ci.textContent = '⚠  Chunk ' + num + ' filtered'; return; }
+      text = applyVoiceCommands(stripAutoPunct(text));
+      var now = (Date.now() - recStart) / 1000;
+      segs.push({ s: srtT(Math.max(0, now - gmChunkSecs())), e: srtT(now), t: text });
+      finalText += text + ' ';
+      out.value = finalText; out.scrollTop = out.scrollHeight; stats();
+      // Cost: gemini-2.5-flash audio ~$1.00/M tokens, 25 tokens/sec
+      var secs = Math.max(gmChunkSecs(), 3);
+      sessionCost += (secs * 25 / 1e6) * 1.00;
+      updateCostDisplay();
+    }
+    ci.textContent = '✓  Chunk ' + num + ' done';
+  } catch(err) {
+    ci.textContent = '✗  Chunk ' + num + ' failed: ' + err.message;
+    showT('Gemini error: ' + err.message, 'err');
+  }
+}
+
+function stopGemini() {
+  going = false;
+  clearTimeout(gmTimer); stopTimer();
+  if (!gmRec || gmRec.state === 'inactive') { finishGemini(); return; }
+  gmRec.addEventListener('stop', function() {
+    var snapChunks = gmChunks;
+    var snapMime = gmRec.mimeType || gmMime || 'audio/webm';
+    if (snapChunks.length > 0 && new Blob(snapChunks).size > 1000) {
+      ci.textContent = '⟳  Final chunk…'; proc = true; setBtn('proc');
+      geminiTranscribe(new Blob(snapChunks, { type: snapMime }), ++gmChunkN, snapMime)
+        .then(finishGemini);
+    } else { finishGemini(); }
+  }, { once: true });
+  try { gmRec.requestData(); } catch(e){}
+  gmRec.stop();
+}
+
+function finishGemini() {
+  going = false; proc = false;
+  if (gmStream) { gmStream.getTracks().forEach(function(t){ t.stop(); }); gmStream = null; }
+  stopViz(); stopTimer();
+  setBtn('idle'); setViz('done', 'COMPLETE');
+  setTimeout(function(){ ci.textContent = ''; }, 2500);
+}
+
+// ── Visualizer ────────────────────────────────────────────────────
+function resz() {
+  var dpr = window.devicePixelRatio || 1;
+  cv.width  = cv.offsetWidth  * dpr;
+  cv.height = cv.offsetHeight * dpr;
+}
+
+async function startVizMic() {
+  try {
+    var s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    startVizStream(s);
+  } catch(e) { drawFlat(); }
+}
+
+function startVizStream(stream) {
+  try {
+    aC = new (window.AudioContext || window.webkitAudioContext)();
+    anl = aC.createAnalyser(); anl.fftSize = 256; anl.smoothingTimeConstant = 0.85;
+    aC.createMediaStreamSource(stream).connect(anl);
+    runViz();
+  } catch(e) { drawFlat(); }
+}
+
+function stopViz() {
+  cancelAnimationFrame(vizAnim);
+  if (aC) { try { aC.close(); } catch(e){} aC = null; anl = null; }
+  drawFlat();
+}
+
+function runViz() {
+  resz();
+  var W = cv.width, H = cv.height;
+  var fr = new Uint8Array(anl.frequencyBinCount);
+  var wv = new Uint8Array(anl.frequencyBinCount);
+  var col = engine === 'groq' ? 'rgba(245,158,11,' : 'rgba(79,158,255,';
+  function frame() {
+    vizAnim = requestAnimationFrame(frame);
+    if (!anl) return;
+    anl.getByteFrequencyData(fr);
+    anl.getByteTimeDomainData(wv);
+    cx.clearRect(0,0,W,H);
+    var bw = W / fr.length * 2;
+    for (var i = 0; i < fr.length; i++) {
+      var h = (fr[i]/255)*H*0.85;
+      cx.fillStyle = col + (0.06 + fr[i]/255*0.14) + ')';
+      cx.fillRect(i*bw, H-h, bw-1, h);
+    }
+    cx.beginPath(); cx.strokeStyle = col+'0.9)';
+    cx.lineWidth = 2*(window.devicePixelRatio||1);
+    cx.shadowColor = col+'0.5)'; cx.shadowBlur = 8;
+    var sw = W/wv.length;
+    for (var i = 0; i < wv.length; i++) {
+      var y = (wv[i]/128)*H/2;
+      i===0 ? cx.moveTo(0,y) : cx.lineTo(i*sw,y);
+    }
+    cx.lineTo(W,H/2); cx.stroke(); cx.shadowBlur=0;
+  }
+  frame();
+}
+
+function drawFlat() {
+  resz();
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.strokeStyle='#232830'; cx.lineWidth=1.5;
+  cx.beginPath(); cx.moveTo(0,cv.height/2); cx.lineTo(cv.width,cv.height/2); cx.stroke();
+}
+window.addEventListener('resize', function(){ if (!going) drawFlat(); });
+
+// ── Timer ─────────────────────────────────────────────────────────
+function startTimer() {
+  var s = 0; vtmr.style.display = '';
+  timerIv = setInterval(function(){
+    s++;
+    vtmr.textContent = pad(Math.floor(s/60)) + ':' + pad(s%60);
+  }, 1000);
+}
+function stopTimer() {
+  clearInterval(timerIv); vtmr.style.display='none'; vtmr.textContent='';
+}
+
+// ── Keys (.env only) & Polish model ───────────────────────────────
+// API keys live ONLY in the .env file next to proxy.js. The browser asks the
+// proxy which keys are loaded (last 4 characters only) and never stores or
+// sends a key itself.
+var SERVER_KEYS = null;          // from /proxy/status
+var OLD_KEY_NAMES = ['openai','groq','deepl','anthropic','gemini'];
+var ENV_NAME = { openai:'OPENAI_API_KEY', anthropic:'ANTHROPIC_API_KEY', gemini:'GEMINI_API_KEY',
+                 grok:'GROK_API_KEY', groq:'GROQ_API_KEY', deepseek:'DEEPSEEK_API_KEY', deepl:'DEEPL_API_KEY' };
+var PROVIDER_NAME = { openai:'OpenAI', anthropic:'Claude', gemini:'Gemini', grok:'xAI Grok',
+                      groq:'Groq', deepseek:'DeepSeek', deepl:'DeepL' };
+var LLM_PROVIDERS = ['openai','anthropic','gemini','grok','groq','deepseek'];
+
+// True when the page is served by proxy.js (all API calls go through it)
+function viaProxy() {
+  return location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+}
+function requireProxy() {
+  if (viaProxy()) return true;
+  showT('Open VoiceScribe through the proxy: run node proxy.js, then go to http://localhost:3010', 'err');
+  return false;
+}
+function hasKey(p) {
+  // Unknown (status not loaded yet) counts as "maybe" — the proxy gives a clear error if not
+  return !SERVER_KEYS || !!(SERVER_KEYS[p] && SERVER_KEYS[p].tail);
+}
+function requireKey(p) {
+  if (hasKey(p)) return true;
+  showT((ENV_NAME[p] || p) + ' is missing in .env — add it and restart the proxy', 'err');
+  return false;
+}
+
+function refreshKeyStatus(showResult) {
+  if (!viaProxy()) { SERVER_KEYS = null; renderKeyStatus(); return Promise.resolve(); }
+  return fetch('/proxy/status').then(function(r){ return r.json(); }).then(function(d) {
+    SERVER_KEYS = d.keys || null;
+    renderKeyStatus();
+    populatePolishModels();
+    if (showResult) showT('Key status updated', 'ok');
+  }).catch(function() {
+    SERVER_KEYS = null;
+    renderKeyStatus('Proxy did not answer /proxy/status — is it the new proxy.js (v6)?');
+  });
+}
+
+function renderKeyStatus(problem) {
+  ['openai','groq','gemini'].forEach(function(p) {
+    var el = G('ks-' + p); if (!el) return;
+    var k = SERVER_KEYS && SERVER_KEYS[p];
+    if (!viaProxy())          { el.className = 'keystat no'; el.textContent = 'open via proxy (localhost:3010)'; }
+    else if (!SERVER_KEYS)    { el.className = 'keystat no'; el.textContent = 'proxy not reachable'; }
+    else if (k && k.tail)     { el.className = 'keystat ok'; el.textContent = '✓ ' + k.env + ' ' + k.tail; el.title = 'from ' + k.source; }
+    else                      { el.className = 'keystat no'; el.textContent = '✗ ' + ENV_NAME[p] + ' missing in .env'; }
+  });
+  var list = G('key-list');
+  if (list) {
+    var html = '';
+    if (problem || !SERVER_KEYS) {
+      html = '<div class="krow no"><span class="kname">Proxy</span><span class="kval">' +
+             esc(problem || (viaProxy() ? 'not reachable' : 'page not opened via http://localhost:3010')) + '</span></div>';
+    } else {
+      Object.keys(PROVIDER_NAME).forEach(function(p) {
+        var k = SERVER_KEYS[p] || {};
+        html += '<div class="krow ' + (k.tail ? 'ok' : 'no') + '"><span class="kname">' + PROVIDER_NAME[p] + '</span>' +
+                '<span class="kval">' + (k.tail ? esc((k.env || '') + ' ' + k.tail + '  ·  ' + (k.source || '')) : esc((k.env || ENV_NAME[p]) + ' not set')) + '</span></div>';
+      });
+    }
+    list.innerHTML = html;
+  }
+  renderOldKeys();
+}
+
+// Keys saved in localStorage by earlier versions — unused now, offered for clean-up
+function oldKeys() {
+  var found = [];
+  OLD_KEY_NAMES.forEach(function(p) {
+    var v = ''; try { v = localStorage.getItem('vs_' + p) || ''; } catch(e) {}
+    if (v) found.push({ p: p, v: v });
+  });
+  return found;
+}
+function renderOldKeys() {
+  var box = G('old-keys'), list = G('old-key-list'); if (!box || !list) return;
+  var found = oldKeys();
+  box.style.display = found.length ? '' : 'none';
+  list.innerHTML = found.map(function(o) {
+    var inEnv = SERVER_KEYS && SERVER_KEYS[o.p] && SERVER_KEYS[o.p].tail;
+    var same = inEnv && SERVER_KEYS[o.p].tail === '…' + o.v.slice(-4);
+    return '<div class="krow"><span class="kname">' + PROVIDER_NAME[o.p] + '</span><span class="kval">browser …' + esc(o.v.slice(-4)) +
+           (same ? ' · same as .env' : inEnv ? ' · .env has a different key' : ' · NOT in .env') + '</span></div>';
+  }).join('');
+}
+function copyOldKeys() {
+  var lines = oldKeys().map(function(o){ return ENV_NAME[o.p] + '=' + o.v; }).join('\n');
+  if (!lines) return;
+  navigator.clipboard.writeText(lines + '\n').then(function(){
+    showT('Copied — paste the lines you need into .env, then restart the proxy', 'ok');
+  }).catch(function(){ showT('Copy failed', 'err'); });
+}
+function removeOldKeys() {
+  OLD_KEY_NAMES.forEach(function(p){ try { localStorage.removeItem('vs_' + p); } catch(e) {} });
+  renderOldKeys();
+  showT('Old browser keys removed', 'ok');
+}
+
+// ── Polish model dropdown (every provider's modelList in ai-config.json) ──
+function modelsFor(p) {
+  var cfg = AI_CONFIG && AI_CONFIG[p]; if (!cfg) return [];
+  var today = new Date().toISOString().slice(0, 10);
+  var list = (cfg.modelList || []).filter(function(m) {
+    if (!m || !m.id) return false;
+    if (m.deprecated && String(m.deprecated) <= today) return false;
+    if (/\[RETIRED/i.test(m.label || '')) return false;
+    return true;
+  });
+  if (!list.length && cfg.models) {   // fallback config has tiers only
+    ['standard','fast','premium'].forEach(function(t) {
+      var m = cfg.models[t];
+      if (m && m.id && !list.some(function(x){ return x.id === m.id; })) list.push({ id: m.id, label: m.id + ' (' + t + ')' });
+    });
+  }
+  return list;
+}
+function findModel(p, id) {
+  return modelsFor(p).filter(function(m){ return m.id === id; })[0] || null;
+}
+function populatePolishModels() {
+  var sel = G('polish-model'); if (!sel || !AI_CONFIG) return;
+  var saved = ''; try { saved = localStorage.getItem('vs_polish_model') || ''; } catch(e) {}
+  var current = sel.value || saved;
+  sel.innerHTML = '';
+  LLM_PROVIDERS.forEach(function(p) {
+    var models = modelsFor(p); if (!models.length) return;
+    var ok = hasKey(p);
+    var grp = document.createElement('optgroup');
+    grp.label = PROVIDER_NAME[p] + (ok ? '' : ' — no key in .env');
+    models.forEach(function(m) {
+      var o = document.createElement('option');
+      o.value = p + '|' + m.id;
+      o.textContent = m.label || m.id;
+      o.disabled = !ok;
+      grp.appendChild(o);
+    });
+    sel.appendChild(grp);
+  });
+  function pick(v) {
+    var o = v && sel.querySelector('option[value="' + v.replace(/"/g, '') + '"]');
+    if (o && !o.disabled) { sel.value = v; return true; }
+    return false;
+  }
+  // 1) last choice  2) old "Polish via" provider's standard model  3) first standard model with a key
+  if (pick(current)) return;
+  var oldProv = ''; try { oldProv = localStorage.getItem('vs_polish_provider') || ''; } catch(e) {}
+  var std = function(p){ return AI_CONFIG[p] && AI_CONFIG[p].models && AI_CONFIG[p].models.standard && AI_CONFIG[p].models.standard.id; };
+  if (oldProv && pick(oldProv + '|' + std(oldProv))) return;
+  var order = ['gemini','anthropic','openai','groq','grok','deepseek'];
+  for (var i = 0; i < order.length; i++) if (pick(order[i] + '|' + std(order[i]))) return;
+  var first = sel.querySelector('option:not([disabled])'); if (first) sel.value = first.value;
+}
+function selectedPolishModel() {
+  var sel = G('polish-model');
+  var v = sel && sel.value;
+  if (!v) return null;
+  var i = v.indexOf('|');
+  return { provider: v.slice(0, i), model: v.slice(i + 1), label: sel.options[sel.selectedIndex].textContent };
+}
+
+function initKeysAndModels() {
+  populatePolishModels();
+  var sel = G('polish-model');
+  if (sel) sel.addEventListener('change', function(){ try { localStorage.setItem('vs_polish_model', sel.value); } catch(e) {} });
+  var xl = localStorage.getItem('vs_xlate_lang') || 'DE|German';
+  var xlEl = G('xlate-lang'); if (xlEl) xlEl.value = xl;
+  var xp = localStorage.getItem('vs_xlate_provider') || 'deepl';
+  var xpEl = G('xlate-provider'); if (xpEl && xpEl.querySelector('option[value="' + xp + '"]')) xpEl.value = xp;
+  refreshKeyStatus(false);
+}
+
+// ── One call for every AI text job (Polish, Summarize, Translate) ──
+async function callLLM(provider, model, prompt, temperature) {
+  if (!viaProxy()) throw new Error('Open VoiceScribe through the proxy: run node proxy.js, then go to http://localhost:3010');
+  if (!hasKey(provider)) throw new Error((ENV_NAME[provider] || provider) + ' is missing in .env — add it and restart the proxy');
+  var m = findModel(provider, model);
+  var maxTok = Math.min(16000, (m && m.maxOutput) || 16000);
+  var r = await fetch('/proxy/llm', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: provider, model: model, max_tokens: maxTok, temperature: temperature,
+                           messages: [{ role: 'user', content: prompt }] })
+  });
+  var d = await r.json().catch(function(){ return {}; });
+  if (!r.ok) throw new Error((d.error && d.error.message) || ('HTTP ' + r.status + (r.status === 404 ? ' — update proxy.js to v6' : '')));
+  addLLMCost(d.usage, model);
+  return d.text || '';
+}
+
+async function fetchRealtimeKey(model, language) {
+  if (!viaProxy()) throw new Error('Open VoiceScribe through the proxy: run node proxy.js, then go to http://localhost:3010');
+  if (!hasKey('openai')) throw new Error('OPENAI_API_KEY is missing in .env — add it and restart the proxy');
+  var r = await fetch('/proxy/openai-realtime-key', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: model, language: language || undefined })
+  });
+  var d = await r.json().catch(function(){ return {}; });
+  if (!r.ok || !d.value) throw new Error((d.error && d.error.message) || ('Could not get a Realtime session key (HTTP ' + r.status + ')'));
+  return d.value;
+}
+
+function esc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; });
+}
+
+function toggleEye(id, btn) {
+  var el = G(id); if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+
+// ── Modal ─────────────────────────────────────────────────────────
+function openModal()  { refreshKeyStatus(false); G('overlay').classList.add('on'); }
+function closeModal() { G('overlay').classList.remove('on'); }
+function overlayClick(e) { if (e.target === G('overlay')) closeModal(); }
+
+// ── Actions ───────────────────────────────────────────────────────
+function setFontSize(v) {
+  v = parseInt(v);
+  // Scale the transcript text directly
+  out.style.fontSize = v + 'px';
+  // Scale UI elements via zoom relative to base of 16
+  var zoom = v / 16;
+  var wrap = document.querySelector('.wrap');
+  if (wrap) wrap.style.zoom = zoom;
+  var lbl = G('font-lbl'); if (lbl) lbl.textContent = v + 'px';
+  try { localStorage.setItem('vs_fontsize', v); } catch(e) {}
+}
+
+function clearAll() {
+  if (going || proc) { showT('Stop recording first', 'err'); return; }
+  // Exit edit mode if active
+  if (editMode) {
+    editMode = false; editWasGoing = false;
+    var eb = G('editBtn');
+    if (eb) { eb.classList.remove('editing'); eb.textContent = '✎ Edit'; }
+  }
+  finalText=''; segs=[]; totalS=0; chunkN=0;
+  out.value=''; ibox.textContent=''; ibox.className='interim';
+  if (typeof closeDoc === 'function') closeDoc();
+  cfill.style.width='0%'; ci.textContent='';
+  setViz('','STANDBY'); stats();
+  resetCost();
+  showT('Cleared','ok');
+}
+
+// ── Edit-while-dictating ──────────────────────────────────────────
+var editMode = false;
+var editWasGoing = false; // was recording active when EDIT pressed?
+
+function toggleEdit() {
+  var btn = G('editBtn');
+  if (!editMode) {
+    // Enter edit mode
+    editMode = true;
+    editWasGoing = going;
+    if (going) {
+      // Pause recording without saving to history yet
+      stopAll();
+    }
+    btn.classList.add('editing');
+    btn.textContent = '▶ Resume dictation';
+    btn.title = 'Resume recording from where you left off';
+    out.focus();
+    // Place cursor at end of text
+    var len = out.value.length;
+    out.setSelectionRange(len, len);
+    out.scrollTop = out.scrollHeight;
+    showT('Edit mode — cursor at end. Click RESUME to continue.', 'ok');
+  } else {
+    // Exit edit mode — sync finalText with any edits made
+    editMode = false;
+    finalText = out.value.trimEnd() + ' ';
+    btn.classList.remove('editing');
+    btn.textContent = '✎ Edit';
+    btn.title = 'Pause recording and edit transcript — click again to resume';
+    if (editWasGoing) {
+      // Restart recording
+      startRec();
+      showT('Recording resumed', 'ok');
+    } else {
+      showT('Edit applied', 'ok');
+    }
+    editWasGoing = false;
+  }
+}
+
+function doCopy() {
+  var t = out.value.trim();
+  if (!t) { showT('Nothing to copy','err'); return; }
+  navigator.clipboard.writeText(t).then(function(){ showT('Copied','ok'); });
+}
+
+function doTxt() {
+  var t = out.value.trim();
+  if (!t) { showT('Nothing to export','err'); return; }
+  dl(t, 'transcript_'+stamp()+'.txt', 'text/plain');
+  showT('TXT exported','ok');
+}
+
+function doSrt() {
+  if (!segs.length) { showT('No segments yet','err'); return; }
+  var s = segs.map(function(x,i){ return (i+1)+'\n'+x.s+' --> '+x.e+'\n'+x.t+'\n'; }).join('\n');
+  dl(s, 'transcript_'+stamp()+'.srt', 'text/plain');
+  showT('SRT exported','ok');
+}
+
+function dl(content, name, type) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content],{type:type}));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+function stamp() { return new Date().toISOString().slice(0,16).replace('T','_').replace(':','-'); }
+
+function srtT(s) {
+  s = Math.max(0,s);
+  return pad(Math.floor(s/3600))+':'+pad(Math.floor((s%3600)/60))+':'+pad(Math.floor(s%60))+','+String(Math.floor((s%1)*1000)).padStart(3,'0');
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+
+// ── AI Polish ─────────────────────────────────────────────────────
+async function doPolish(withEmojis) {
+  var text = out.value.trim();
+  if (!text) { showT('Nothing to polish', 'err'); return; }
+  if (going || proc) { showT('Stop recording first', 'err'); return; }
+
+  var pm = selectedPolishModel();
+  if (!pm) { showT('Choose an AI model under “Work with your text”', 'err'); return; }
+  if (!requireProxy() || !requireKey(pm.provider)) return;
+
+  var btn = withEmojis ? G('emojiBtn') : G('polishBtn');
+  btn.classList.add('working');
+  btn.textContent = '⟳ ' + (withEmojis ? 'Polishing + 😊…' : 'Polishing…');
+
+  var prompt = withEmojis ? [
+    'You are a transcript editor. Polish and format the following speech transcript, then enrich it with relevant emojis.',
+    'Rules:',
+    '- Correct grammar and fix incorrect word usage',
+    '- Format and adjust sentence construction where necessary for clarity and natural flow',
+    '- Replace incorrect full stops mid-sentence with commas or nothing',
+    '- Add question marks where appropriate',
+    '- Fix capitalisation at sentence starts',
+    '- Keep the transcript in the language it was spoken in — never translate it',
+    '- Break into logical paragraphs with a blank line between each',
+    '- After each sentence or clause, add 1-2 relevant emojis that match the mood or topic',
+    '- Do not overdo it — only add emojis where they genuinely add colour',
+    '- Return ONLY the formatted transcript with emojis, nothing else',
+    '',
+    'Transcript:',
+    text
+  ].join('\n') : [
+    'You are a transcript editor. Polish and format the following speech transcript.',
+    'Rules:',
+    '- Correct grammar and fix incorrect word usage',
+    '- Format and adjust sentence construction where necessary for clarity and natural flow',
+    '- Replace incorrect full stops mid-sentence with commas or nothing',
+    '- Add question marks where appropriate',
+    '- Fix capitalisation at sentence starts',
+    '- Keep the transcript in the language it was spoken in — never translate it',
+    '- Break the text into logical paragraphs — start a new paragraph when the topic or speaker focus shifts',
+    '- Within each paragraph, ensure sentences flow naturally with correct punctuation',
+    '- Add a blank line between paragraphs for readability',
+    '- Return ONLY the formatted transcript, nothing else — no preamble, no explanation',
+    '',
+    'Transcript:',
+    text
+  ].join('\n');
+
+  try {
+    var result = await callLLM(pm.provider, pm.model, prompt, 0.1);
+    if (result && result.trim()) {
+      // Store original so user can undo
+      out.dataset.prePolish = out.value;
+      out.value = result.trim();
+      finalText = result.trim() + ' ';
+      stats();
+      showT((withEmojis ? 'Polished with emojis ✓' : 'Polished ✓  (CTRL+Z to undo)') + '  · ' + pm.model, 'ok');
+    }
+  } catch(err) {
+    showT('Polish failed: ' + err.message, 'err');
+  }
+
+  btn.classList.remove('working');
+  btn.textContent = withEmojis ? '😊 Polish + emojis' : '✦ Polish';
+}
+
+// ── AI Translate (editor text — transcript or imported document) ──
+async function doTranslate() {
+  var text = out.value.trim();
+  if (!text) { showT('Nothing to translate', 'err'); return; }
+  if (going || proc) { showT('Stop recording first', 'err'); return; }
+  var setup = translationSetup(); if (!setup) return;
+  var btn = G('xlateBtn');
+  btn.classList.add('working'); btn.textContent = '⟳ Translating…';
+  try {
+    var result = await translateLong(text, setup, function(i, n) { if (n > 1) btn.textContent = '⟳ Part ' + i + ' of ' + n + '…'; });
+    if (result && result.trim()) {
+      out.dataset.preTranslate = out.value;
+      out.value = result.trim();
+      finalText = result.trim() + ' ';
+      stats(); if (docSource) { docSource.translated = setup.name; showDocBar(); }
+      showT('Translated to ' + setup.name + ' ✓  (CTRL+Z to undo)', 'ok');
+    }
+  } catch(err) {
+    showT('Translate failed: ' + err.message, 'err');
+  }
+  btn.classList.remove('working'); btn.textContent = '⇄ Translate';
+}
+
+async function translateDeepL(text, targetLang) {
+  // Key comes from DEEPL_API_KEY in .env (added by the proxy)
+  var r = await fetch(AI_CONFIG.deepl.proxyPath, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: [text], target_lang: targetLang })
+  });
+  var d = await r.json().catch(function(){ return {}; });
+  if (!r.ok) throw new Error((d.error && d.error.message) || d.message || ('DeepL HTTP ' + r.status));
+  return d.translations && d.translations[0] && d.translations[0].text;
+}
+
+// ── AI Summarize (transcript or imported document) ──
+var summState = { orig: '', trans: '', origLang: '', transLang: '', showing: 'orig', title: '' };
+var SUMM_LEN = {
+  short:    { label: 'Short',    doc: 'a short summary: 3–6 sentences in total, or one overview sentence plus at most 6 bullet points', tr: 'roughly 10% of the original length' },
+  standard: { label: 'Standard', doc: 'one short overview paragraph, then the key points as bullet points (start each with "- "), then conclusions, decisions or action items if the document has any', tr: 'roughly 15–25% of the original length' },
+  detailed: { label: 'Detailed', doc: 'a detailed summary that follows the structure of the document: a short overview, then for each main section a "## " heading with a short paragraph or bullet points (start bullets with "- "), then conclusions, decisions, figures and action items', tr: 'roughly 30–40% of the original length, keeping important details' }
+};
+function summLength() { var el = G('summ-len'); return (el && SUMM_LEN[el.value]) ? el.value : 'standard'; }
+
+async function doSummarize() {
+  var text = out.value.trim();
+  if (!text) { showT('Nothing to summarize', 'err'); return; }
+  if (going || proc) { showT('Stop recording first', 'err'); return; }
+  var pm = selectedPolishModel();
+  if (!pm) { showT('Choose an AI model under “Work with your text”', 'err'); return; }
+  if (!requireProxy() || !requireKey(pm.provider)) return;
+
+  var btn = G('summBtn');
+  btn.classList.add('working'); btn.textContent = '⟳ Summarizing…';
+  var isDoc = !!docSource, len = SUMM_LEN[summLength()];
+  var what = isDoc ? 'document' : 'transcript';
+  var inLang = G('summ-lang') && G('summ-lang').checked ? (G('xlate-lang').value.split('|')[1] || 'English') : null;
+  var langRule = inLang ? '- Write the summary in ' + inLang + ', whatever the language of the ' + what + ' is'
+                        : '- Write the summary in the same language as the ' + what;
+  try {
+    // Long texts: summarize each part first, then combine (map → reduce)
+    var parts = splitText(text, 60000), source = text, partNotes = [];
+    if (parts.length > 1) {
+      for (var i = 0; i < parts.length; i++) {
+        btn.textContent = '⟳ Part ' + (i + 1) + ' of ' + parts.length + '…';
+        partNotes.push(await callLLM(pm.provider, pm.model, [
+          'You are summarizing part ' + (i + 1) + ' of ' + parts.length + ' of a long ' + what + '.',
+          'Write compact notes of everything important in this part: main points, facts, figures, names, dates, decisions and action items.',
+          '- Use bullet points (start each with "- ") grouped under short "## " headings for the topics of this part',
+          '- Write in the same language as the text',
+          '- Return ONLY the notes',
+          '', 'Text:', parts[i]
+        ].join('\n'), 0.2));
+      }
+      btn.textContent = '⟳ Combining parts…';
+      source = partNotes.map(function(n, i) { return '### Notes on part ' + (i + 1) + '\n' + n.trim(); }).join('\n\n');
+    }
+    var prompt = isDoc ? [
+      parts.length > 1 ? 'Below are notes made from all parts of a long document' + (docSource ? ' ("' + docSource.name + '")' : '') + '. Write the final summary of the whole document from them.'
+                       : 'Summarize the following document' + (docSource ? ' ("' + docSource.name + '")' : '') + ' clearly and accurately.',
+      'Rules:',
+      '- Format: ' + len.doc,
+      '- Keep the facts exact: names, numbers, dates and amounts must match the document; do not add anything that is not in it',
+      langRule,
+      '- Do NOT include a title for the whole summary — start directly with the summary text',
+      '- Return ONLY the summary, nothing else — no preamble, no explanation',
+      '', parts.length > 1 ? 'Notes:' : 'Document:', source
+    ].join('\n') : [
+      parts.length > 1 ? 'Below are notes made from all parts of a long transcript. Write the final summary from them.' : 'Summarize the following transcript clearly and concisely.',
+      'Rules:',
+      '- Identify and list the main topics, key points, and any action items or conclusions',
+      '- Write in clear, readable prose with natural paragraph breaks',
+      '- Keep the summary to ' + len.tr,
+      langRule,
+      '- Do NOT include a title or heading — start directly with the summary text',
+      '- Return ONLY the summary, nothing else — no preamble, no explanation',
+      '', parts.length > 1 ? 'Notes:' : 'Transcript:', source
+    ].join('\n');
+
+    var result = await callLLM(pm.provider, pm.model, prompt, 0.3);
+    if (result && result.trim()) {
+      summState = { orig: result.trim(), trans: '', origLang: inLang || '', transLang: '', showing: 'orig', title: docSource ? docSource.name : 'Transcript' };
+      renderSummary();
+      syncSummaryXlate();
+      G('summ-overlay').classList.add('on');
+      showT('Summary ready ✓' + (parts.length > 1 ? '  · ' + parts.length + ' parts' : ''), 'ok');
+    }
+  } catch(err) {
+    showT('Summarize failed: ' + err.message, 'err');
+  }
+  btn.classList.remove('working'); btn.textContent = '⊟ Summarize';
+}
+
+// Safe mini-markdown: "## " headings, "- " / "• " / "* " bullets, **bold**, paragraphs
+function summaryHtml(t) {
+  var e = function(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+  var html = '', list = false;
+  t.split('\n').forEach(function(line) {
+    var l = line.trim();
+    var m = l.match(/^[-•*]\s+(.*)$/);
+    if (m) { if (!list) { html += '<ul>'; list = true; } html += '<li>' + e(m[1]) + '</li>'; return; }
+    if (list) { html += '</ul>'; list = false; }
+    if (!l) return;
+    var h = l.match(/^#{1,4}\s+(.*)$/);
+    html += h ? '<h4>' + e(h[1]) + '</h4>' : '<p>' + e(l) + '</p>';
+  });
+  if (list) html += '</ul>';
+  return html;
+}
+function summText() { return summState.showing === 'trans' ? summState.trans : summState.orig; }
+function renderSummary() {
+  var t = summText();
+  G('summ-content').innerHTML = summaryHtml(t);
+  var words = t.split(/\s+/).filter(Boolean).length;
+  var lang = summState.showing === 'trans' ? summState.transLang : summState.origLang;
+  G('summ-meta').textContent = summState.title + ' · ' + words + ' words' + (lang ? ' · ' + lang : '');
+  var sb = G('summSimpBtn');
+  if (sb && !sb.classList.contains('working')) sb.textContent = summState.simplified ? '↶ Undo simplify' : '✎ Simplify';
+  if (summState.simplified) G('summ-meta').textContent += ' · plain language';
+  var ob = G('summOrigBtn');
+  ob.style.display = summState.trans ? '' : 'none';
+  ob.textContent = summState.showing === 'trans' ? 'Show original' : 'Show ' + (summState.transLang || 'translation');
+}
+async function translateSummary() {
+  if (!summState.orig) return;
+  var setup = translationSetup('summ-xlate-lang', 'summ-xlate-provider'); if (!setup) return;
+  var btn = G('summXlateBtn');
+  btn.classList.add('working'); btn.textContent = '⟳ Translating…';
+  try {
+    var res = await translateLong(summState.orig, setup);      // always from the original summary
+    if (res && res.trim()) {
+      summState.trans = res.trim(); summState.transLang = setup.name; summState.showing = 'trans';
+      renderSummary(); showT('Summary translated to ' + setup.name + ' ✓', 'ok');
+    }
+  } catch (err) { showT('Translate failed: ' + err.message, 'err'); }
+  btn.classList.remove('working'); btn.textContent = '⇄ Translate';
+}
+// Language / engine choice inside the summary window – mirrors the selects next to TRANSLATE
+function syncSummaryXlate() {
+  [['xlate-lang', 'summ-xlate-lang'], ['xlate-provider', 'summ-xlate-provider']].forEach(function(pair) {
+    var main = G(pair[0]), sub = G(pair[1]); if (!main || !sub) return;
+    if (!sub.options.length) sub.innerHTML = main.innerHTML;
+    sub.value = main.value;
+    if (!sub._wired) {
+      sub._wired = true;
+      sub.addEventListener('change', function() {
+        main.value = sub.value;
+        try { localStorage.setItem(pair[0] === 'xlate-lang' ? 'vs_xlate_lang' : 'vs_xlate_provider', sub.value); } catch(e) {}
+      });
+    }
+  });
+}
+// ── Plain-language version for non-experts (medical, legal, technical terms) ──
+async function simplifySummary() {
+  var t = summText(); if (!t) return;
+  if (summState.simplified) { undoSimplify(); return; }
+  var pm = selectedPolishModel();
+  if (!pm) { showT('Choose an AI model under “Work with your text”', 'err'); return; }
+  if (!requireProxy() || !requireKey(pm.provider)) return;
+  var btn = G('summSimpBtn');
+  btn.classList.add('working'); btn.textContent = '⟳ Simplifying…';
+  var prompt = [
+    'Rewrite the following text so that a layperson with no medical, legal or technical training understands it completely.',
+    'Rules:',
+    '- Write in the same language as the text — do not translate it',
+    '- Use everyday words and short, clear sentences',
+    '- Replace jargon and abbreviations with plain words wherever possible',
+    '- Where a technical term must stay (for example a diagnosis, a medicine or a procedure name), keep it and add a short, simple explanation in brackets the first time it appears',
+    '- Spell out abbreviations (for example "BP" → "blood pressure")',
+    '- Keep every fact exactly: numbers, values, doses, dates, names and results must stay the same',
+    '- Do not leave out anything important, do not add new information, opinions or advice',
+    '- Keep the structure: headings ("## ") and bullet points ("- ") stay headings and bullet points',
+    '- Return ONLY the rewritten text, nothing else — no preamble, no explanation',
+    '',
+    'Text:',
+    t
+  ].join('\n');
+  try {
+    var res = await callLLM(pm.provider, pm.model, prompt, 0.2);
+    if (res && res.trim()) {
+      summState.before = { orig: summState.orig, trans: summState.trans, transLang: summState.transLang, showing: summState.showing };
+      if (summState.showing === 'trans') summState.trans = res.trim();
+      else { summState.orig = res.trim(); summState.trans = ''; summState.transLang = ''; }   // old translation no longer matches
+      summState.simplified = true;
+      renderSummary();
+      showT('Plain-language version ✓ — check important details against the original', 'ok');
+    }
+  } catch (err) { showT('Simplify failed: ' + err.message, 'err'); }
+  btn.classList.remove('working'); renderSummary();
+}
+function undoSimplify() {
+  var b = summState.before; if (!b) return;
+  summState.orig = b.orig; summState.trans = b.trans; summState.transLang = b.transLang; summState.showing = b.showing;
+  summState.simplified = false; summState.before = null;
+  renderSummary(); showT('Back to the original wording', 'ok');
+}
+function toggleSummaryOriginal() {
+  if (!summState.trans) return;
+  summState.showing = summState.showing === 'trans' ? 'orig' : 'trans';
+  renderSummary();
+}
+function summaryToEditor() {
+  var t = summText(); if (!t) return;
+  if (out.value.trim()) saveToHistory();
+  out.dataset.preSummary = out.value;
+  out.value = t; finalText = t + ' ';
+  stats(); closeSummary();
+  showT('Summary placed in the editor — the previous text is in HISTORY', 'ok');
+}
+function summaryDocx() {
+  var t = summText(); if (!t) return;
+  doDocx(t, 'Summary — ' + summState.title, 'summary');
+}
+
+function closeSummary() { G('summ-overlay').classList.remove('on'); }
+function summOverlayClick(e) { if (e.target === G('summ-overlay')) closeSummary(); }
+function copySummary() {
+  var t = summText();
+  if (!t) return;
+  navigator.clipboard.writeText(t).then(function(){
+    showT('Summary copied ✓', 'ok');
+  }).catch(function(){ showT('Copy failed', 'err'); });
+}
+
+var tTmr;
+function showT(msg, type) {
+  toast.textContent = msg;
+  toast.className = 'toast on' + (type ? ' '+type : '');
+  clearTimeout(tTmr);
+  tTmr = setTimeout(function(){ toast.className='toast'; }, 3000);
+}
+
+// ── Dictation History ─────────────────────────────────────────────
+var HIST_KEY = 'vs_history';
+var HIST_MAX = 30;
+
+function saveToHistory() {
+  var text = out.value.trim();
+  if (!text || text.length < 20) return; // don't save tiny fragments
+  var hist = loadHistory();
+  if (hist[0] && hist[0].text === text) return;     // same text already saved
+  var entry = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    engine: docSource ? docSource.kind : engine,
+    wordCount: text.split(/\s+/).filter(Boolean).length,
+    preview: text.slice(0, 120),
+    doc: docSource ? { name: docSource.name, kind: docSource.kind, pages: docSource.pages } : undefined,
+    text: text
+  };
+  hist.unshift(entry);
+  if (hist.length > HIST_MAX) hist = hist.slice(0, HIST_MAX);
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch(e) {}
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch(e) { return []; }
+}
+
+function openHistory() {
+  renderHistory();
+  G('hist-overlay').classList.add('on');
+}
+function closeHistory() { G('hist-overlay').classList.remove('on'); }
+function histOverlayClick(e) { if (e.target === G('hist-overlay')) closeHistory(); }
+
+function renderHistory() {
+  var hist = loadHistory();
+  var el = G('hist-list');
+  if (!hist.length) {
+    el.innerHTML = '<div class="hist-empty">NO HISTORY YET</div>';
+    return;
+  }
+  el.innerHTML = hist.map(function(h) {
+    var d = new Date(h.date);
+    var dateStr = d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+    var timeStr = d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+    return [
+      '<div class="hist-item">',
+      '  <div class="hist-meta">' + dateStr + '<br>' + timeStr + '<br>' + h.wordCount + ' words<br>' + (h.engine||'').toUpperCase() + '</div>',
+      '  <div class="hist-preview" onclick="recallHistory(' + h.id + ')" title="Click to restore">' + h.preview.replace(/</g,'&lt;') + (h.text.length > 120 ? '…' : '') + '</div>',
+      '  <div class="hist-actions">',
+      '    <button class="hist-del" onclick="deleteHistory(' + h.id + ')" title="Delete">✕</button>',
+      '  </div>',
+      '</div>'
+    ].join('');
+  }).join('');
+}
+
+function recallHistory(id) {
+  var hist = loadHistory();
+  var entry = hist.filter(function(h){ return h.id === id; })[0];
+  if (!entry) return;
+  if (out.value.trim() && !confirm('Replace current transcript with this history entry?')) return;
+  out.value = entry.text;
+  finalText = entry.text + ' ';
+  docSource = entry.doc || null; showDocBar();
+  stats();
+  closeHistory();
+  showT('Session restored', 'ok');
+}
+
+function deleteHistory(id) {
+  var hist = loadHistory().filter(function(h){ return h.id !== id; });
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch(e) {}
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm('Delete all history entries?')) return;
+  try { localStorage.removeItem(HIST_KEY); } catch(e) {}
+  renderHistory();
+  showT('History cleared', 'ok');
+}
+
+// Auto-save to history when stopping
+var _origStopAll = stopAll;
+function stopAllWithHistory() {
+  _origStopAll();
+  // Small delay to let final text flush
+  setTimeout(saveToHistory, 800);
+}
+
+// ── DOCX Export ───────────────────────────────────────────────────
+// Builds a valid .docx (ZIP) entirely in the browser — no CDN needed
+// A .docx is: [Content_Types].xml + word/document.xml + relationships
+
+function doDocx(textArg, titleArg, prefix) {
+  var text = (typeof textArg === 'string' ? textArg : out.value).trim();
+  if (!text) { showT('Nothing to export', 'err'); return; }
+
+  // Split into paragraphs on blank lines or single newlines
+  var paras = text.split(/\n+/).map(function(p){ return p.trim(); }).filter(Boolean);
+
+  var docXml = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas"',
+    '  xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',
+    '  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">',
+    '<w:body>'
+  ];
+
+  // Title paragraph — date/time
+  var now = new Date();
+  var titleText = titleArg || (docSource ? docSource.name + ' — ' : 'Transcript — ') + now.toLocaleDateString('en-GB', { day:'2-digit', month:'long', year:'numeric' }) + '  ' + now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  docXml.push(
+    '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>' +
+    '<w:r><w:t>' + xmlEsc(titleText) + '</w:t></w:r></w:p>'
+  );
+
+  // Body paragraphs
+  paras.forEach(function(p) {
+    var hm = p.match(/^#{1,4}\s+(.*)$/);
+    if (hm) { docXml.push('<w:p><w:pPr><w:spacing w:before="200" w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr><w:t xml:space="preserve">' + xmlEsc(hm[1].replace(/\*\*/g, '')) + '</w:t></w:r></w:p>'); return; }
+    p = p.replace(/^[-*]\s+/, '• ').replace(/\*\*(.+?)\*\*/g, '$1');
+    docXml.push(
+      '<w:p><w:pPr><w:spacing w:after="160"/></w:pPr>' +
+      '<w:r><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>' +
+      '<w:t xml:space="preserve">' + xmlEsc(p) + '</w:t></w:r></w:p>'
+    );
+  });
+
+  // Word count footer paragraph
+  var wc = text.split(/\s+/).filter(Boolean).length;
+  docXml.push(
+    '<w:p><w:pPr><w:spacing w:before="240"/><w:jc w:val="right"/></w:pPr>' +
+    '<w:r><w:rPr><w:color w:val="888888"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr>' +
+    '<w:t>' + xmlEsc(wc + ' words  |  VoiceScribe Pro v22.0') + '</w:t></w:r></w:p>'
+  );
+
+  docXml.push('</w:body></w:document>');
+
+  var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '</Types>';
+
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '</Relationships>';
+
+  var wordRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '</Relationships>';
+
+  // Build ZIP using JSZip-compatible structure via Blob concatenation
+  // We'll use a simple approach: encode each file and build the ZIP binary
+  buildDocxZip({
+    '[Content_Types].xml': contentTypes,
+    '_rels/.rels': rels,
+    'word/document.xml': docXml.join('\n'),
+    'word/_rels/document.xml.rels': wordRels
+  }).then(function(blob) {
+    var fn = (prefix || (docSource ? docSource.name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40) : 'transcript')) + '_' + stamp() + '.docx';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fn; a.click();
+    URL.revokeObjectURL(a.href);
+    showT('DOCX exported', 'ok');
+  }).catch(function(e) {
+    showT('DOCX failed: ' + e.message, 'err');
+  });
+}
+
+function xmlEsc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Minimal ZIP builder — no external library needed
+// Uses CompressionStream if available, falls back to stored (uncompressed)
+async function buildDocxZip(files) {
+  var entries = [];
+  var offset = 0;
+  var centralDir = [];
+
+  for (var name in files) {
+    var content = files[name];
+    var encoded = new TextEncoder().encode(content);
+    var compressed = encoded;
+    var method = 0; // stored
+
+    // Try deflate compression
+    if (typeof CompressionStream !== 'undefined') {
+      try {
+        var cs = new CompressionStream('deflate-raw');
+        var writer = cs.writable.getWriter();
+        writer.write(encoded); writer.close();
+        var chunks = [];
+        var reader = cs.readable.getReader();
+        while (true) {
+          var res = await reader.read();
+          if (res.done) break;
+          chunks.push(res.value);
+        }
+        var total = chunks.reduce(function(n,c){ return n+c.length; }, 0);
+        var deflated = new Uint8Array(total);
+        var pos = 0;
+        chunks.forEach(function(c){ deflated.set(c, pos); pos += c.length; });
+        if (deflated.length < encoded.length) { compressed = deflated; method = 8; }
+      } catch(e) {}
+    }
+
+    var crc = crc32(encoded);
+    var nameBytes = new TextEncoder().encode(name);
+    var now2 = new Date();
+    var dosDate = ((now2.getFullYear()-1980)<<9)|((now2.getMonth()+1)<<5)|now2.getDate();
+    var dosTime = (now2.getHours()<<11)|(now2.getMinutes()<<5)|(now2.getSeconds()>>1);
+
+    // Local file header
+    var lfh = new DataView(new ArrayBuffer(30 + nameBytes.length));
+    lfh.setUint32(0, 0x04034b50, true); // signature
+    lfh.setUint16(4, 20, true);          // version needed
+    lfh.setUint16(6, 0, true);           // flags
+    lfh.setUint16(8, method, true);      // compression
+    lfh.setUint16(10, dosTime, true);
+    lfh.setUint16(12, dosDate, true);
+    lfh.setUint32(14, crc, true);
+    lfh.setUint32(18, compressed.length, true);
+    lfh.setUint32(22, encoded.length, true);
+    lfh.setUint16(26, nameBytes.length, true);
+    lfh.setUint16(28, 0, true);
+    for (var i = 0; i < nameBytes.length; i++) lfh.setUint8(30+i, nameBytes[i]);
+
+    entries.push({ name: nameBytes, offset: offset, lfh: new Uint8Array(lfh.buffer), data: compressed, crc: crc, method: method, uSize: encoded.length, dosTime: dosTime, dosDate: dosDate });
+    offset += lfh.buffer.byteLength + compressed.length;
+  }
+
+  // Central directory
+  var cdSize = 0;
+  var cdStart = offset;
+  var cdEntries = entries.map(function(e) {
+    var cde = new DataView(new ArrayBuffer(46 + e.name.length));
+    cde.setUint32(0, 0x02014b50, true);
+    cde.setUint16(4, 20, true); cde.setUint16(6, 20, true);
+    cde.setUint16(8, 0, true); cde.setUint16(10, e.method, true);
+    cde.setUint16(12, e.dosTime, true); cde.setUint16(14, e.dosDate, true);
+    cde.setUint32(16, e.crc, true);
+    cde.setUint32(20, e.data.length, true);
+    cde.setUint32(24, e.uSize, true);
+    cde.setUint16(28, e.name.length, true);
+    cde.setUint16(30, 0, true); cde.setUint16(32, 0, true);
+    cde.setUint16(34, 0, true); cde.setUint16(36, 0, true);
+    cde.setUint32(38, 0, true); cde.setUint32(42, e.offset, true);
+    for (var i = 0; i < e.name.length; i++) cde.setUint8(46+i, e.name[i]);
+    cdSize += cde.buffer.byteLength;
+    return new Uint8Array(cde.buffer);
+  });
+
+  // End of central directory
+  var eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true);
+  eocd.setUint16(4, 0, true); eocd.setUint16(6, 0, true);
+  eocd.setUint16(8, entries.length, true); eocd.setUint16(10, entries.length, true);
+  eocd.setUint32(12, cdSize, true); eocd.setUint32(16, cdStart, true);
+  eocd.setUint16(20, 0, true);
+
+  // Concatenate everything
+  var parts = [];
+  entries.forEach(function(e){ parts.push(e.lfh); parts.push(e.data); });
+  cdEntries.forEach(function(c){ parts.push(c); });
+  parts.push(new Uint8Array(eocd.buffer));
+
+  return new Blob(parts, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+function crc32(data) {
+  var table = crc32.table || (crc32.table = (function() {
+    var t = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c;
+    }
+    return t;
+  })());
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < data.length; i++) crc = (crc >>> 8) ^ table[(crc ^ data[i]) & 0xFF];
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ── Document import (DOCX · PDF · TXT) ───────────────────────────
+// ══════════════════════════════════════════════════════════════════
+var docSource = null;          // { name, kind, pages, chars } of the imported document
+var PDFJS_URLS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/'
+];
+var _pdfjsPromise = null;
+
+function loadScript(src) {
+  return new Promise(function(res, rej) {
+    var s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = function(){ res(); }; s.onerror = function(){ s.remove(); rej(new Error('could not load ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (_pdfjsPromise) return _pdfjsPromise;
+  _pdfjsPromise = (async function() {
+    for (var i = 0; i < PDFJS_URLS.length; i++) {
+      try {
+        await loadScript(PDFJS_URLS[i] + 'pdf.min.js');
+        if (window.pdfjsLib) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_URLS[i] + 'pdf.worker.min.js'; return window.pdfjsLib; }
+      } catch (e) {}
+    }
+    _pdfjsPromise = null;
+    throw new Error('the PDF reader (pdf.js) could not be loaded — check your internet connection');
+  })();
+  return _pdfjsPromise;
+}
+
+// ── ZIP reading (DOCX is a ZIP) ──
+async function unzipEntry(buf, wanted) {
+  var u8 = new Uint8Array(buf), dv = new DataView(buf);
+  var eocd = -1;
+  for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('not a valid DOCX file (no ZIP directory found)');
+  var n = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true);
+  for (var e = 0; e < n; e++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    var nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    var name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + xlen + clen;
+    if (name !== wanted) continue;
+    var start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    var raw = u8.subarray(start, start + csize);
+    if (method === 0) return raw.slice();
+    if (method !== 8) throw new Error('unsupported compression in DOCX');
+    if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot unpack DOCX files — use a current Chrome or Edge');
+    return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+  return null;
+}
+
+// ── DOCX → text: paragraphs, headings, lists, tables, footnotes ──
+async function docxToText(buf) {
+  var xml = await unzipEntry(buf, 'word/document.xml');
+  if (!xml) throw new Error('this does not look like a Word document (word/document.xml missing)');
+  var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  var parse = function(bytes) { return new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'application/xml'); };
+  function runText(node) {
+    var s = '';
+    (function walk(n) {
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType !== 1) continue;
+        var ln = c.localName;
+        if (ln === 't') s += c.textContent;
+        else if (ln === 'tab') s += '\t';
+        else if (ln === 'br' || ln === 'cr') s += '\n';
+        else if (ln === 'noBreakHyphen') s += '-';
+        else if (ln === 'del' || ln === 'instrText' || ln === 'fldChar') continue;   // tracked deletions & field codes
+        else walk(c);
+      }
+    })(node);
+    return s;
+  }
+  function para(p) {
+    var t = runText(p).replace(/[  ]+$/g, '');
+    var ppr = p.getElementsByTagNameNS(W, 'pPr')[0];
+    if (ppr) {
+      var st = ppr.getElementsByTagNameNS(W, 'pStyle')[0], sv = st ? (st.getAttributeNS(W, 'val') || st.getAttribute('w:val') || '') : '';
+      if (ppr.getElementsByTagNameNS(W, 'numPr').length && t.trim()) t = '• ' + t;
+      else if (/^(Heading|berschrift|Title|Titel)/i.test(sv) && t.trim()) t = '## ' + t;
+    }
+    return t;
+  }
+  function block(el, out) {
+    for (var c = el.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType !== 1) continue;
+      if (c.localName === 'p') out.push(para(c));
+      else if (c.localName === 'tbl') {
+        var rows = c.getElementsByTagNameNS(W, 'tr');
+        for (var r = 0; r < rows.length; r++) {
+          if (rows[r].parentNode !== c) continue;
+          var cells = [];
+          for (var k = rows[r].firstChild; k; k = k.nextSibling) if (k.nodeType === 1 && k.localName === 'tc') { var o = []; block(k, o); cells.push(o.join(' ').trim()); }
+          out.push(cells.join(' | '));
+        }
+        out.push('');
+      } else if (c.localName === 'sdt' || c.localName === 'sdtContent' || c.localName === 'customXml') block(c, out);
+    }
+  }
+  var doc = parse(xml);
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('the Word document could not be read');
+  var body = doc.getElementsByTagNameNS(W, 'body')[0], lines = [];
+  block(body, lines);
+  var foot = await unzipEntry(buf, 'word/footnotes.xml'), notes = [];
+  if (foot) {
+    var fd = parse(foot), fn = fd.getElementsByTagNameNS(W, 'footnote');
+    for (var f = 0; f < fn.length; f++) { var ft = runText(fn[f]).trim(); if (ft) notes.push('[' + (notes.length + 1) + '] ' + ft); }
+  }
+  var text = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+  // blank line between normal paragraphs, keep list items / table rows together
+  text = text.split('\n').reduce(function(acc, l, i, a) {
+    acc.push(l);
+    var next = a[i + 1];
+    if (next !== undefined && l.trim() && next.trim() && !(/^• /.test(l) && /^• /.test(next)) && !(/ \| /.test(l) && / \| /.test(next))) acc.push('');
+    return acc;
+  }, []).join('\n');
+  if (notes.length) text += '\n\nFootnotes:\n' + notes.join('\n');
+  return text.trim();
+}
+
+// ── PDF → text (keeps lines and paragraphs) ──
+async function pdfToText(buf, onPage) {
+  var pdfjs = await loadPdfJs();
+  var pdf;
+  try { pdf = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; }
+  catch (e) { if (e && e.name === 'PasswordException') throw new Error('the PDF is password protected'); throw e; }
+  var pages = [];
+  for (var i = 1; i <= pdf.numPages; i++) {
+    if (onPage) onPage(i, pdf.numPages);
+    var page = await pdf.getPage(i), tc = await page.getTextContent();
+    var lines = [], line = '', lastY = null, lastH = 10, lastXEnd = null;
+    tc.items.forEach(function(it) {
+      if (!('str' in it)) return;
+      var x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || lastH;
+      if (lastY !== null && Math.abs(y - lastY) > h * 0.5) {          // new line
+        lines.push({ t: line, y: lastY, h: lastH }); line = ''; lastXEnd = null;
+      }
+      // words placed as separate items without a space between them
+      if (line && it.str && lastXEnd !== null && x - lastXEnd > h * 0.15 && !/\s$/.test(line) && !/^\s/.test(it.str)) line += ' ';
+      line += it.str;
+      lastXEnd = x + (it.width || 0);
+      if (it.hasEOL) { lines.push({ t: line, y: y, h: h }); line = ''; lastY = null; lastXEnd = null; return; }
+      lastY = y; lastH = h;
+    });
+    if (line) lines.push({ t: line, y: lastY, h: lastH });
+    // paragraph breaks where the vertical gap is clearly larger than normal line spacing
+    var txt = '', prev = null;
+    lines.forEach(function(l) {
+      var s = l.t.replace(/\s+/g, ' ').trim();
+      if (!s) return;                                   // empty end-of-line markers
+      if (prev) {
+        var gap = Math.abs(prev.y - l.y);
+        if (gap > Math.max(prev.h, l.h) * 1.9 || Math.abs(l.h - prev.h) > prev.h * 0.15) txt += '\n\n';   // big gap or font-size change
+        else if (/-$/.test(txt) && /^[a-zäöüß]/.test(s)) txt = txt.slice(0, -1);   // re-join hyphenated words
+        else txt += /[.!?:;]$/.test(txt) && /^[A-ZÄÖÜ•\-–\d]/.test(s) && s.length < 60 ? '\n' : ' ';
+      }
+      txt += s; prev = l;
+    });
+    pages.push(txt.replace(/\n{3,}/g, '\n\n').trim());
+    page.cleanup && page.cleanup();
+  }
+  var all = pages.filter(Boolean).join('\n\n');
+  return { text: all, pages: pdf.numPages, empty: all.replace(/\s/g, '').length < 20 * Math.max(1, pdf.numPages) * 0.2 };
+}
+
+// ── Import UI ──
+function pickDocument() {
+  if (going || proc) { showT('Stop recording first', 'err'); return; }
+  G('doc-file').click();
+}
+async function importDocument(file) {
+  if (!file) return;
+  if (going || proc) { showT('Stop recording first', 'err'); return; }
+  var name = file.name, ext = (name.split('.').pop() || '').toLowerCase();
+  if (['docx', 'pdf', 'txt', 'md'].indexOf(ext) < 0) {
+    showT(ext === 'doc' ? 'Old .doc files are not supported — save it as .docx in Word first' : 'Please choose a DOCX, PDF or TXT file', 'err'); return;
+  }
+  if (file.size > 60 * 1024 * 1024) { showT('File is larger than 60 MB', 'err'); return; }
+  if (out.value.trim() && !confirm('Replace the current text with "' + name + '"?\n\n(The current text is saved to HISTORY first.)')) return;
+  if (out.value.trim()) saveToHistory();
+  var btn = G('importBtn'); btn.classList.add('working'); btn.textContent = '⟳ Reading…';
+  try {
+    var buf = await file.arrayBuffer(), text, pages = null;
+    if (ext === 'docx') text = await docxToText(buf);
+    else if (ext === 'pdf') {
+      var r = await pdfToText(buf, function(i, n) { btn.textContent = '⟳ Page ' + i + ' of ' + n; });
+      text = r.text; pages = r.pages;
+      if (r.empty) {
+        showT('This PDF has (almost) no text layer — it is probably a scan. Run OCR on it first (e.g. in Acrobat or Word).', 'err');
+        if (!text.trim()) throw new Error('no readable text in this PDF');
+      }
+    } else text = new TextDecoder().decode(buf).replace(/\r\n?/g, '\n');
+    if (!text.trim()) throw new Error('no text found in the document');
+    if (editMode) toggleEdit();
+    out.value = text; finalText = text + ' '; segs = [];
+    stats();
+    docSource = { name: name, kind: ext.toUpperCase(), pages: pages, chars: text.length };
+    showDocBar();
+    out.scrollTop = 0;
+    saveToHistory();
+    var words = text.split(/\s+/).filter(Boolean).length;
+    showT('Imported ' + name + ' · ' + words.toLocaleString() + ' words' + (pages ? ' · ' + pages + ' pages' : ''), 'ok');
+  } catch (err) {
+    showT('Import failed: ' + err.message, 'err');
+  }
+  btn.classList.remove('working'); btn.textContent = '📄 Choose a file…';
+}
+function showDocBar() {
+  var bar = G('docbar');
+  if (!docSource) { bar.style.display = 'none'; return; }
+  var words = out.value.split(/\s+/).filter(Boolean).length;
+  G('docbar-name').textContent = docSource.name;
+  G('docbar-meta').textContent = docSource.kind + (docSource.pages ? ' · ' + docSource.pages + ' pages' : '') + ' · ' + words.toLocaleString() + ' words' + (words > 6000 ? ' · long document — summarized in parts' : '');
+  bar.style.display = '';
+}
+function closeDoc() { docSource = null; showDocBar(); }
+
+// drag & drop onto the page
+(function() {
+  var txw = document.querySelector('.txw'), depth = 0;
+  function isFile(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
+  document.addEventListener('dragenter', function(e) { if (!isFile(e)) return; e.preventDefault(); depth++; txw.classList.add('drop'); });
+  document.addEventListener('dragleave', function(e) { if (!isFile(e)) return; depth = Math.max(0, depth - 1); if (!depth) txw.classList.remove('drop'); });
+  document.addEventListener('dragover', function(e) { if (isFile(e)) e.preventDefault(); });
+  document.addEventListener('drop', function(e) {
+    if (!isFile(e)) return; e.preventDefault(); depth = 0; txw.classList.remove('drop');
+    importDocument(e.dataTransfer.files[0]);
+  });
+  G('doc-file').addEventListener('change', function(e) { var f = e.target.files[0]; e.target.value = ''; importDocument(f); });
+})();
+
+// ── Long texts: split on paragraph boundaries ──
+function splitText(text, maxChars) {
+  if (text.length <= maxChars) return [text];
+  var paras = text.split(/\n{2,}/), chunks = [], cur = '';
+  paras.forEach(function(p) {
+    while (p.length > maxChars) {                       // one huge paragraph: cut at sentence ends
+      var cut = p.lastIndexOf('. ', maxChars); if (cut < maxChars * 0.5) cut = maxChars;
+      if (cur) { chunks.push(cur); cur = ''; }
+      chunks.push(p.slice(0, cut + 1)); p = p.slice(cut + 1).trim();
+    }
+    if (cur && cur.length + p.length + 2 > maxChars) { chunks.push(cur); cur = ''; }
+    cur = cur ? cur + '\n\n' + p : p;
+  });
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+// ── Translation engine shared by the editor and the summary ──
+function translationSetup(langId, provId) {
+  var langEl = G(langId || 'xlate-lang'), provEl = G(provId || 'xlate-provider');
+  var langVal = langEl ? langEl.value : 'DE|German';
+  var parts = langVal.split('|');
+  var provider = provEl ? provEl.value : 'deepl';
+  var model = null;
+  if (provider === 'polish') {
+    var pm = selectedPolishModel();
+    if (!pm) { showT('Choose an AI model under “Work with your text”', 'err'); return null; }
+    model = pm;
+  } else if (provider !== 'deepl') {
+    var tier = AI_CONFIG[provider] && AI_CONFIG[provider].models && AI_CONFIG[provider].models.standard;
+    model = { provider: provider, model: tier && tier.id };
+    if (!model.model) { showT('No standard model for ' + provider + ' in ai-config.json', 'err'); return null; }
+  }
+  if (!requireProxy() || !requireKey(model ? model.provider : 'deepl')) return null;
+  return { code: parts[0], name: parts[1] || parts[0], provider: provider, model: model };
+}
+async function translateLong(text, setup, onProgress) {
+  var maxChars = 30000;
+  if (setup.model) {
+    var m = findModel(setup.model.provider, setup.model.model);
+    var outTok = Math.min(16000, (m && m.maxOutput) || 8000);
+    maxChars = Math.max(3000, Math.min(14000, Math.floor(outTok * 2.2)));   // leave room: translations can grow
+  }
+  var chunks = splitText(text, maxChars), outParts = [];
+  for (var i = 0; i < chunks.length; i++) {
+    if (onProgress) onProgress(i + 1, chunks.length);
+    var res;
+    if (setup.provider === 'deepl') res = await translateDeepL(chunks[i], setup.code);
+    else {
+      var prompt = [
+        'Translate the following text into ' + setup.name + '.',
+        'Rules:',
+        '- Translate naturally and fluently, not word for word',
+        '- Preserve the original meaning, tone and paragraph structure, including headings (## ), bullet points (• or -) and table rows ( | )',
+        chunks.length > 1 ? '- This is part ' + (i + 1) + ' of ' + chunks.length + ' of a longer document: translate only this part, completely, and do not add or summarize anything' : '- Translate the complete text, do not shorten or summarize it',
+        '- Return ONLY the translated text, nothing else — no preamble, no explanation',
+        '',
+        'Text:',
+        chunks[i]
+      ].join('\n');
+      res = await callLLM(setup.model.provider, setup.model.model, prompt, 0.2);
+    }
+    outParts.push((res || '').trim());
+  }
+  return outParts.join('\n\n');
+}
+
+// ── Expose to onclick handlers ────────────────────────────────────
+// Expose to onclick handlers
+window.switchEngine    = switchEngine;
+window.handleMain      = handleMain;
+window.stopAll         = stopAllWithHistory;  // wrapped version saves history
+window.clearAll        = clearAll;
+window.doCopy          = doCopy;
+window.doTxt           = doTxt;
+window.doSrt           = doSrt;
+window.doDocx          = doDocx;
+window.doPolish        = doPolish;
+window.doTranslate     = doTranslate;
+window.openHistory     = openHistory;
+window.closeHistory    = closeHistory;
+window.histOverlayClick= histOverlayClick;
+window.recallHistory   = recallHistory;
+window.deleteHistory   = deleteHistory;
+window.clearHistory    = clearHistory;
+window.openModal       = openModal;
+window.closeModal      = closeModal;
+window.overlayClick    = overlayClick;
+window.copyOldKeys     = copyOldKeys;
+window.removeOldKeys   = removeOldKeys;
+window.refreshKeyStatus= refreshKeyStatus;
+window.toggleEye       = toggleEye;
+window.doSummarize     = doSummarize;
+window.setFontSize       = setFontSize;
+window.toggleAutoPunct   = toggleAutoPunct;
+window.toggleEdit        = toggleEdit;
+window.closeSummary    = closeSummary;
+window.summOverlayClick= summOverlayClick;
+window.copySummary     = copySummary;
+window.pickDocument    = pickDocument;
+window.closeDoc        = closeDoc;
+window.translateSummary= translateSummary;
+window.toggleSummaryOriginal = toggleSummaryOriginal;
+window.summaryToEditor = summaryToEditor;
+window.summaryDocx     = summaryDocx;
+window.simplifySummary = simplifySummary;
+
+})();
+</script>
+
+<script id="ui-guide">
+/* ══ Newcomer helpers: welcome guide, help window, Dictate/Import switch, engine label ══ */
+(function(){
+  var G = function(id){ return document.getElementById(id); };
+  var get = function(k){ try { return localStorage.getItem(k); } catch(e) { return null; } };
+  var put = function(k, v){ try { localStorage.setItem(k, v); } catch(e) {} };
+  window.setSource = function(src){
+    ['dictate','import'].forEach(function(s){
+      G('src-' + s).classList.toggle('on', s === src);
+      G('pane-' + s).classList.toggle('on', s === src);
+    });
+    put('vs_source', src);
+    if (src === 'dictate') window.dispatchEvent(new Event('resize'));   // redraw the level meter at its real size
+  };
+  window.closeWelcome = function(){ G('welcome').hidden = true; put('vs_welcome_done', '1'); };
+  window.showWelcomeAgain = function(){ window.closeHelp(); G('welcome').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  window.openHelp = function(){ G('help-overlay').classList.add('on'); };
+  window.closeHelp = function(){ G('help-overlay').classList.remove('on'); };
+  var NAMES = { webspeech: 'Web Speech · free', openai: 'OpenAI Realtime', groq: 'Groq Whisper', gemini: 'Gemini' };
+  function engineLabel(){
+    var t = document.querySelector('.tab.on'); if (!t) return;
+    var e = t.dataset.e, sel = G({ webspeech: 'ws-lang', openai: 'oa-lang', groq: 'gr-lang', gemini: 'gm-lang' }[e]);
+    var lang = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+    G('engineNow').textContent = (NAMES[e] || e) + (lang ? ' · ' + lang : '');
+  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') window.closeHelp(); });
+  document.addEventListener('change', function(e){ if (e.target && /-lang$/.test(e.target.id)) engineLabel(); });
+  window.addEventListener('load', function(){
+    if (!get('vs_welcome_done')) G('welcome').hidden = false;
+    var src = get('vs_source'); if (src === 'import') window.setSource('import');
+    var orig = window.switchEngine;
+    window.switchEngine = function(e){ orig(e); engineLabel(); };
+    // a document opened by drag & drop or CTRL+O: show the import side
+    var imp = G('doc-file'); if (imp) imp.addEventListener('change', function(){ window.setSource('import'); });
+    setTimeout(engineLabel, 300);
+  });
+})();
+</script>
+</body>
+</html>
