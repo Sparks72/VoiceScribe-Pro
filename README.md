@@ -1,131 +1,116 @@
 # VoiceScribe Pro
 
-A browser-based voice transcription tool with AI-powered Polish, Translate, and Summarize features. No installation required — single HTML file, runs entirely in your browser.
-
-🎙️ **[Live Demo](https://sparks72.github.io/VoiceScribe-Pro/voice-to-text-pro.html)**
+Dictate or import a document — then polish, summarize, simplify or translate it. A single HTML page plus a tiny local proxy (`proxy.js`, no npm install) that keeps your API keys out of the browser.
 
 ---
 
 ## Features
 
-- **Three transcription engines** — Web Speech (free, no key), OpenAI Realtime Whisper, and Groq Whisper (chunk-based, near real-time)
-- **AI Polish** — fixes punctuation, capitalisation, and paragraph structure using GPT-4o or Groq llama-3.3-70b
-- **AI Translate** — DeepL (best quality), Claude Sonnet 4.6, Groq, or OpenAI. DeepL and Claude require the local proxy or GitHub Pages.
-- **AI Summarize** — extracts key points and action items into a separate panel
-- **Export** — Copy, TXT, SRT subtitles, and DOCX Word document (built in-browser, no server needed)
-- **Dictation History** — last 30 sessions saved to localStorage, one-click restore
-- **Font size slider** — scales the entire UI
-- **Cost tracker** — live session cost display for all API calls
-- **Mobile responsive** — works on phones and tablets when hosted on HTTPS
+- **Dictate** with four speech engines: Web Speech (free, no key), OpenAI Realtime (live, most accurate), Groq Whisper and Gemini (chunk-based)
+- **Import documents**: Word (.docx), PDF and text files — drag & drop or *Choose a file…*. Long documents are handled in parts.
+- **Polish**: fixes punctuation, grammar and paragraphs (optionally with emojis), keeps your language
+- **Summarize**: short, standard or detailed; optionally straight into another language
+- **Simplify**: rewrites a summary in plain words for non-experts — medical and technical terms explained in brackets
+- **Translate**: the whole text or just the summary — DeepL, Claude, OpenAI, Groq or any model you choose
+- **Save**: copy, Word (.docx), text or SRT subtitles; **History** keeps your last 30 texts
+- Newcomer-friendly layout with a welcome guide and a built-in Help window
+- Live cost estimate for the API calls of the session
 
 ---
 
-## Getting Started
+## Getting started
 
-### Simple (no proxy)
-1. Download `voice-to-text-pro.html`
-2. Open it in Chrome or Edge
-3. Click ⚙ to enter your API keys
-4. Press **START** or Spacebar to begin dictating
+1. Download **`voicescribe-with-server.html`** and **`proxy.js`** into the same folder.
+2. Create a file called **`.env`** in that folder with the keys you have (all are optional — see below):
+   ```
+   OPENAI_API_KEY=sk-...
+   ANTHROPIC_API_KEY=sk-ant-...
+   GEMINI_API_KEY=...
+   GROQ_API_KEY=gsk_...
+   DEEPL_API_KEY=...
+   ```
+3. Run `node proxy.js` (Node.js 18 or newer, nothing to install).
+4. Open **http://localhost:3010** in Chrome or Edge.
 
-Transcription, Polish, Summarize, and Groq/OpenAI translation all work without a proxy.
-
-### With Local Proxy (enables DeepL & Claude translation)
-1. Download both `voice-to-text-pro.html` and `proxy.js` into the same folder
-2. Run: `node proxy.js`
-3. Open: `http://localhost:3000`
-
-No npm install needed — the proxy uses only Node.js built-in modules.
-
----
-
-## API Keys
-
-All keys are stored in your browser's `localStorage` only — they never leave your machine except to the chosen API endpoint. When using the proxy, DeepL and Anthropic keys are forwarded server-side so they are never exposed in browser requests.
-
-| Service | Used for | Get a key |
-|---|---|---|
-| **Groq** | Whisper transcription, Polish, Translate | [console.groq.com](https://console.groq.com) |
-| **OpenAI** | Realtime Whisper, Polish, Translate | [platform.openai.com](https://platform.openai.com) |
-| **DeepL** | Best quality translation (proxy or GitHub Pages) | [deepl.com/pro#developer](https://www.deepl.com/pro#developer) |
-| **Anthropic** | Claude Sonnet 4.6 translation (proxy or GitHub Pages) | [console.anthropic.com](https://console.anthropic.com) |
-
-> **Note:** DeepL blocks all direct browser API calls by design — it requires a server-side proxy. The included `proxy.js` handles this transparently. On GitHub Pages, Claude translation works via the `anthropic-dangerous-allow-cors` header but DeepL still requires the proxy.
-
----
-
-## Local Proxy
-
-The included `proxy.js` is a lightweight Node.js server (no dependencies) that:
-
-- Serves `voice-to-text-pro.html` at `http://localhost:3000`
-- Proxies DeepL translation requests server-side (bypasses CORS)
-- Proxies Anthropic/Claude requests server-side
-
-The app auto-detects whether it is running via the proxy and routes requests accordingly. No configuration needed.
+The proxy window shows the last 4 characters of every key it found, so you can compare them with your provider dashboards. To change a key, edit `.env` and restart the proxy.
 
 ```
-node proxy.js          # default port 3000
+node proxy.js          # default port 3010
 node proxy.js 8080     # custom port
 ```
 
 ---
 
-## Hosting on GitHub Pages
+## API keys
 
-1. Create a new GitHub repository (e.g. `VoiceScribe-Pro`)
-2. Upload `voice-to-text-pro.html`, `proxy.js`, `README.md` and `LICENSE`
-3. Go to **Settings → Pages → Source** and select **main branch**
-4. Your live URL will be: `https://sparks72.github.io/VoiceScribe-Pro/voice-to-text-pro.html`
+Keys live **only in `.env`** next to `proxy.js` (or in your Windows environment variables, if a key is not in `.env`). The browser never sees or stores them: the proxy adds them to each request. For OpenAI Realtime the proxy fetches a 10-minute session key, so the real key never reaches the page.
 
----
-
-## Transcription Engines
-
-### Web Speech (Free)
-Uses the browser's built-in speech recognition. No API key needed. Works well in Chrome and Edge. Best for quick notes.
-
-### OpenAI Realtime
-Streams via WebSocket to OpenAI's API. Words appear as you speak with ~150ms latency. Requires an OpenAI key.
-
-### Groq Whisper (Recommended)
-Records in configurable chunks (3–30 seconds) and sends to Groq's ultra-fast Whisper API. Near real-time at 5s chunks. Excellent accuracy, very low cost (~$0.0007 per 10 minutes).
-
-| Model | Price | Best for |
+| Key in `.env` | Used for | Get a key |
 |---|---|---|
-| whisper-large-v3 | $0.111/hr | Highest accuracy, multilingual |
-| whisper-large-v3-turbo | $0.04/hr | Fast, great accuracy |
-| distil-whisper-large-v3-en | $0.02/hr | English only, cheapest |
+| `OPENAI_API_KEY` | OpenAI Realtime dictation, AI models, translation | [platform.openai.com](https://platform.openai.com) |
+| `ANTHROPIC_API_KEY` | Claude for Polish, Summarize, Simplify, translation | [console.anthropic.com](https://console.anthropic.com) |
+| `GEMINI_API_KEY` | Gemini dictation and AI models | [aistudio.google.com](https://aistudio.google.com) |
+| `GROQ_API_KEY` | Groq Whisper dictation, AI models, translation | [console.groq.com](https://console.groq.com) |
+| `DEEPL_API_KEY` | DeepL translation (best quality) | [deepl.com/pro#developer](https://www.deepl.com/pro#developer) |
+| `GROK_API_KEY`, `DEEPSEEK_API_KEY` | extra AI models | x.ai / deepseek.com |
+
+Without any key you can still dictate with **Web Speech**, import documents, edit, export and use History.
+
+> **Never upload `.env`.** The `.gitignore` in this repository keeps it out of Git.
 
 ---
 
-## Keyboard Shortcuts
+## Using VoiceScribe
+
+1. **Get your text** — press *Start dictating* (or Space) and speak, or switch to *Import a document*. Under *Speech engine & language* choose the language you speak and the engine.
+2. **Your text** — type and correct in the editor at any time. *Edit* pauses a running dictation; *Auto punctuation* can be switched off if you dictate punctuation yourself.
+3. **Work with your text** — choose an AI model, then *Polish*, *Summarize* (the summary window offers *Simplify*, *Translate*, *Word* and *→ Editor*), *Translate* or save it.
+
+Polish and Translate can be undone with `Ctrl+Z` in the editor. The ❔ Help button explains everything in the app.
+
+### Keyboard shortcuts
 
 | Key | Action |
 |---|---|
-| `Space` | Toggle recording (when not typing) |
-| `Esc` | Stop recording |
-| `Ctrl+K` | Clear transcript |
-| `Ctrl+,` | Open settings |
+| `Space` | Start / stop dictation (when not typing) |
+| `Esc` | Stop |
+| `Ctrl+O` | Import a document |
+| `Ctrl+K` | Clear the editor |
+| `Ctrl+,` | Settings |
+
+### Voice commands while dictating
+
+`full stop` · `comma` · `question mark` · `exclamation` · `dash` · `colon` · `new line` · `new paragraph` · `delete`
 
 ---
 
-## Browser Compatibility
+## The local proxy
 
-| Browser | Web Speech | Groq Whisper | OpenAI Realtime |
-|---|---|---|---|
-| Chrome | ✅ | ✅ | ✅ |
-| Edge | ✅ Best for German | ✅ | ✅ |
-| Firefox | ❌ | ✅ | ✅ |
-| Safari (macOS/iOS) | ✅ | ✅ | ✅ |
+`proxy.js` uses only Node.js built-in modules. It:
+
+- serves VoiceScribe at `http://localhost:3010`
+- forwards the AI, translation and transcription calls with the keys from `.env` (this also avoids the CORS blocks of DeepL and OpenAI)
+- listens on `127.0.0.1` only and refuses requests from web pages that are not local, so other websites cannot spend your API credit
+- `ai-config.json` (optional, next to `proxy.js`) lists the models offered in the app; without it built-in defaults are used
+
+---
+
+## Browser compatibility
+
+| Browser | Web Speech | Groq / Gemini | OpenAI Realtime | Document import |
+|---|---|---|---|---|
+| Chrome | ✅ | ✅ | ✅ | ✅ |
+| Edge | ✅ best for German | ✅ | ✅ | ✅ |
+| Firefox | ❌ | ✅ | ✅ | ✅ |
+| Safari | ✅ | ✅ | ✅ | ✅ |
 
 ---
 
 ## Privacy
 
-- All API keys stored in `localStorage` in your browser only
-- When using the proxy, keys are used server-side and never exposed in browser traffic
-- Audio is sent directly from your browser to the chosen API provider
+- API keys stay in `.env` on your PC; the page never holds them
+- Your text and audio go only to the provider you choose
+- Imported documents are read inside your browser; only the text you summarize or translate is sent
 - No analytics, no tracking
 
 ---
